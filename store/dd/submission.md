@@ -73,10 +73,17 @@ https://bridge-craftwork.com/dd/privacy/
 https://bridge-craftwork.com/dd/
 ```
 
-**Support URL**
+**Support URL**: the product page, which gives the support email (GitHub
+issues until 28 Nov 2026: a programmer's interface, Rick said).
 
 ```
-https://github.com/bridge-craftwork/bridge-classroom-fetch/issues
+https://bridge-craftwork.com/dd/
+```
+
+**Support email** (Chrome, Edge, Firefox)
+
+```
+bridge.craftwork@gmail.com
 ```
 
 **Official URL** (Chrome): leave as None, as Fetch does. It only offers verified

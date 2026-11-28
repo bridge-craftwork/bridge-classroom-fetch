@@ -48,7 +48,7 @@ https://github.com/bridge-craftwork/bridge-classroom-fetch
 bridge,ACBL,BBO,results,analysis,club,tournament,scores,cardplay,double dummy
 
 ## URLs
-Support URL: https://github.com/bridge-craftwork/bridge-classroom-fetch/issues
+Support URL: https://bridge-craftwork.com/fetch/
 Privacy policy URL: https://bridge-classroom.org/privacy#extension
 
 ## Copyright

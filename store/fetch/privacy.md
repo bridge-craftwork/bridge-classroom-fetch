@@ -108,5 +108,4 @@ https://github.com/bridge-craftwork/bridge-classroom-fetch
 
 ## Contact
 
-Questions about this policy: open an issue at
-https://github.com/bridge-craftwork/bridge-classroom-fetch/issues
+Questions about this policy or the extension: bridge.craftwork@gmail.com

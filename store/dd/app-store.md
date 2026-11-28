@@ -53,7 +53,7 @@ No analytics, no tracking, no accounts. Open source.
 bridge,double dummy,BBO,analysis,cardplay,declarer,defense,par,tricks,review
 
 ## URLs
-Support URL: https://github.com/bridge-craftwork/bridge-classroom-fetch/issues
+Support URL: https://bridge-craftwork.com/dd/
 Privacy policy URL: https://bridge-craftwork.com/dd/privacy/
 
 ## Copyright
