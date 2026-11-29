@@ -54,10 +54,17 @@ is only used if Google features the extension editorially. Regenerate either
 with `node scripts/render-promo.mjs`; the mark is lifted from `icons/fetch/icon.svg`
 so they cannot drift from the icon.
 
-**Homepage / support**
+**Homepage / support**: the product page, which gives the support email
+(GitHub until 28 Nov 2026: a programmer's interface, Rick said).
 
 ```
-https://github.com/bridge-craftwork/bridge-classroom-fetch
+https://bridge-craftwork.com/fetch/
+```
+
+**Support email** (Chrome, Edge, Firefox)
+
+```
+bridge.craftwork@gmail.com
 ```
 
 **Privacy policy**
