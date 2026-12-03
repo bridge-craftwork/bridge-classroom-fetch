@@ -66,6 +66,7 @@ function start() {
   let t0 = 0
   let chunkTimer = null
   let readyTimer = null
+  let notFound = null
 
   const post = (msg) => window.postMessage({ channel: CHANNEL, v: V, ref, ...msg }, location.origin)
 
@@ -98,6 +99,13 @@ function start() {
         break
 
       case 'error':
+        // With Fetch and DD both installed, the one that didn't make the
+        // capture answers not-found. Not terminal: see ingest-protocol.md.
+        if (m.reason === 'not-found') {
+          log(`error not-found: ${m.detail ?? ''} (held until the begin timeout)`)
+          if (!meta) notFound = m
+          break
+        }
         clearInterval(readyTimer)
         clearTimeout(chunkTimer)
         log(`error ${m.reason}: ${m.detail ?? ''}`)
@@ -146,6 +154,7 @@ function start() {
   setTimeout(() => {
     if (!meta && $state.className.includes('waiting')) {
       clearInterval(readyTimer)
+      if (notFound) { setState('failed: not-found', 'fail'); return }
       setState('extension did not respond — is it installed and is this origin in its manifest?', 'fail')
     }
   }, 5000)
