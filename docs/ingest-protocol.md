@@ -124,7 +124,7 @@ do not assume by `kind`.
 `errors` are events the extension failed to fetch. They are reported, not
 retried, and the page should surface the count.
 
-**`error`** — content script → page, terminal, may arrive instead of `begin`.
+**`error`** — content script → page, terminal (except `not-found`, below), may arrive instead of `begin`.
 
 ```js
 { channel: 'bc-ingest', v: 1, type: 'error', ref,
@@ -134,6 +134,20 @@ retried, and the page should surface the count.
 
 `expired` means the payload aged past the 1-hour TTL — the user left the tab
 too long. It is a normal outcome, not a bug; say so plainly.
+
+`not-found` is the exception to "terminal". Fetch and DD both inject the
+ingest content script, and each asks only its own background for the ref, so
+with both installed the extension that did not make the capture answers
+`not-found` — often before the other has sent `begin`, and sometimes between
+its chunks. A page must ignore `not-found` once `begin` has arrived, and
+otherwise hold it until the `begin` timeout, showing it then in place of "did
+not respond". (Seen live 2 Dec 2026: an ACBL Live fetch completed and the site
+reported "no game waiting under this reference".)
+
+The content script still sends `not-found` rather than staying silent: when
+the payload really is gone (a reload after it was consumed), it is the only
+thing that tells the page why, and the 1.1.0 builds in the stores send it
+regardless.
 
 **`ack`** — page → content script, after persisting.
 
