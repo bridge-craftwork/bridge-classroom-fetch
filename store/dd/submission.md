@@ -1,9 +1,11 @@
 # Bridge Craftwork DD — submission answers, paste-ready
 
-Version **1.1.0**. Chrome, Edge, Firefox (addons.mozilla.org) and the Mac App
-Store. Built with `EXT=dd scripts/package-stores.sh`, which writes
-`dist/packages/bridge-craftwork-dd-1.1.0-{chrome,edge,firefox,source}.zip` and
-refreshes the Xcode project in `safari/dd/`.
+Version **1.1.1** for Chrome, Edge and Firefox (addons.mozilla.org); the Mac
+App Store stays on **1.1.0** until Apple approves it, and gets 1.1.1 after
+(the Xcode project's `MARKETING_VERSION` is still 1.1.0, deliberately). Built
+with `EXT=dd scripts/package-stores.sh`, which writes
+`dist/packages/bridge-craftwork-dd-1.1.1-{chrome,edge,firefox,source}.zip` and
+refreshes the Xcode project's resources in `safari/dd/`.
 
 Modelled on Fetch's [store/fetch/submission.md](../../store/fetch/submission.md),
 which has been through review once; where this differs, it says why.
@@ -207,6 +209,16 @@ Its source archive is the whole repository, which builds Fetch by default:
 Build: ./build.sh dd (runs npm ci, then EXT=dd BROWSER=firefox npx vite build) — output in dist/dd-firefox. We have verified that this reproduces the uploaded package byte for byte from the attached source archive. The archive also builds our other add-on, Bridge Classroom Fetch; the dd argument selects this one.
 
 The WebAssembly double-dummy solver (assets/bridge_solver_wasm_bg-*.wasm) is not compiled by this build. scripts/fetch-solver-wasm.mjs downloads it from release v2.3.0 of our open-source solver, https://github.com/bridge-craftwork/bridge-solver (MIT OR Apache-2.0), and stops unless its SHA-256 matches scripts/solver-wasm.release.json. Its Rust source is that repository's wasm/ at tag v2.3.0, built by the release workflow with wasm-pack build wasm --release --target web. BUILD.md has the details.
+```
+
+---
+
+## Release notes — 1.1.1
+
+A fix to 1.1.0. Not yet for the Mac App Store, which is still reviewing 1.1.0.
+
+```
+Clicking an error card now goes to its trick when BBO is set to Advance Card by Card, as well as Trick by Trick. Before, it did nothing in that mode.
 ```
 
 ---
