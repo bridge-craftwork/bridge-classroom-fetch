@@ -146,6 +146,17 @@ describe('reading the hand diagram', () => {
     expect(trickButtons(doc, visible).next.parentElement).toBe(decoy)
   })
 
+  it('falls back to Previous card / Next card when BBO shows those', () => {
+    const history = [...doc.querySelectorAll('deal-viewer')].find(visible)
+    for (const b of doc.querySelectorAll('button')) {
+      b.textContent = b.textContent.replace(/^(Previous|Next) trick$/, '$1 card')
+    }
+    const found = trickButtons(doc, visible, history)
+    expect(found.unit).toBe('card')
+    expect(found.next.textContent.trim()).toBe('Next card')
+    expect(found.prev.textContent.trim()).toBe('Previous card')
+  })
+
   it('refuses to draw on a different deal', () => {
     const board5 = parseLin(parseMhHand(fx('mh-hand-33873-board5.xml')).lin).deal
     expect(matchPanels(doc, board5, visible)).toBeNull()
@@ -462,6 +473,63 @@ describe('stepToTrick', () => {
 
   it('stops where a claimed board stops', async () => {
     const v = fakeViewer({ lastCard: 18 }) // claimed during trick 5
+    await stepToTrick({ ...v, trick: 9 })
+    expect(v.played).toBe(18)
+  })
+})
+
+// BBO's card-at-a-time buttons: each press moves one card, at once.
+function fakeCardViewer({ lastCard = 52, played: start = 0 } = {}) {
+  let played = start
+  const prev = {
+    clicks: 0,
+    get disabled() {
+      return played === 0
+    },
+    click() {
+      prev.clicks++
+      played = Math.max(0, played - 1)
+    },
+  }
+  const next = {
+    clicks: 0,
+    get disabled() {
+      return played >= lastCard
+    },
+    click() {
+      next.clicks++
+      played = Math.min(lastCard, played + 1)
+    },
+  }
+  return {
+    prev,
+    next,
+    cards: () => 52 - played,
+    sleep: async () => {},
+    unit: 'card',
+    get played() {
+      return played
+    },
+  }
+}
+
+describe('stepToTrick, a card at a time', () => {
+  it('goes forward to the end of the trick', async () => {
+    const v = fakeCardViewer()
+    expect(await stepToTrick({ ...v, trick: 3 })).toBe(3)
+    expect(v.played).toBe(12)
+    expect(v.next.clicks).toBe(12)
+  })
+
+  it('goes back from mid-trick', async () => {
+    const v = fakeCardViewer({ played: 30 })
+    expect(await stepToTrick({ ...v, trick: 5 })).toBe(5)
+    expect(v.played).toBe(20)
+    expect(v.prev.clicks).toBe(10)
+  })
+
+  it('stops where a claimed board stops', async () => {
+    const v = fakeCardViewer({ lastCard: 18 })
     await stepToTrick({ ...v, trick: 9 })
     expect(v.played).toBe(18)
   })

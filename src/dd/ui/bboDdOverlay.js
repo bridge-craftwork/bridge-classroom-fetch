@@ -503,18 +503,23 @@ function restoreTableCard(card) {
   card.removeAttribute('title')
 }
 
-/** BBO's own Previous trick / Next trick buttons, or null. With `viewer`, the
- *  pair nearest it: they sit outside the viewer, and a player seated at a table
- *  has a second viewer on screen. */
+/** BBO's own buttons for stepping through the play, or null: Previous trick /
+ *  Next trick, or Previous card / Next card, which BBO shows instead in some
+ *  layouts (seen on a narrower History panel, 9 Dec 2026). `unit` says which.
+ *  With `viewer`, the pair nearest it: they sit outside the viewer, and a
+ *  player seated at a table has a second viewer on screen. */
 export function trickButtons(doc, isVisible = defaultVisible, viewer = null) {
   const pair = (root) => {
     const find = (label) =>
       [...root.querySelectorAll('button')].find(
         (b) => isVisible(b) && b.textContent.trim() === label
       ) ?? null
-    const prev = find('Previous trick')
-    const next = find('Next trick')
-    return prev && next ? { prev, next } : null
+    for (const unit of ['trick', 'card']) {
+      const prev = find(`Previous ${unit}`)
+      const next = find(`Next ${unit}`)
+      if (prev && next) return { prev, next, unit }
+    }
+    return null
   }
   for (let el = viewer?.parentElement; el; el = el.parentElement) {
     const found = pair(el)
@@ -532,10 +537,13 @@ export function trickButtons(doc, isVisible = defaultVisible, viewer = null) {
  *  hands to show it finished: pressing again mid-animation does something, but
  *  not reliably the same thing, so it is not relied on.
  *
+ *  With `unit: 'card'` the buttons are Previous card / Next card instead, and
+ *  each press moves one card: the same walk, a press per card.
+ *
  *  Position is read from the cards left in the hands, never inferred from the
  *  clicks. `cards()` counts them; `sleep(ms)` waits. Resolves to the trick
  *  reached. */
-export async function stepToTrick({ prev, next, cards, sleep, trick }) {
+export async function stepToTrick({ prev, next, cards, sleep, trick, unit = 'trick' }) {
   const waitFor = async (ok, ms) => {
     for (let t = 0; t < ms; t += 50) {
       if (ok()) return true
@@ -544,6 +552,22 @@ export async function stepToTrick({ prev, next, cards, sleep, trick }) {
     return ok()
   }
   const done = () => Math.floor((52 - cards()) / 4)
+
+  if (unit === 'card') {
+    const target = 52 - 4 * trick
+    for (let guard = 0; cards() < target && guard < 52 && !prev.disabled; guard++) {
+      const before = cards()
+      prev.click()
+      if (!(await waitFor(() => cards() !== before, 1500))) break
+    }
+    for (let guard = 0; cards() > target && guard < 52 && !next.disabled; guard++) {
+      const before = cards()
+      next.click()
+      // A claimed board ends part-way through a trick; that is as far as it goes.
+      if (!(await waitFor(() => cards() !== before || next.disabled, 2000))) break
+    }
+    return done()
+  }
 
   // Mid-trick (an animation still running): let it land first.
   await waitFor(() => (52 - cards()) % 4 === 0 || next.disabled, 3000)
