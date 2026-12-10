@@ -59,62 +59,6 @@ const CHIP_CLASS = 'bc-dd-chip'
 const TOTALS_CLASS = 'bc-dd-totals'
 export const POPOUT_ID = 'bridge-classroom-dd-popout'
 export const RESTART_ID = 'bridge-classroom-dd-restart'
-export const ANIMATION_TIP_ID = 'bridge-classroom-dd-animation-tip'
-// Extension storage: true once the animation tip has been shown. It is shown
-// once, ever, so it never becomes a nag.
-export const ANIMATION_TIP_KEY = 'ddAnimationTipShown'
-
-// A jump is slow when it averages more than this per card moved. With BBO's
-// animation off a step lands at once, inside one 50 ms poll; with it on, each
-// card is drawn across the table first.
-const SLOW_MS_PER_CARD = 150
-
-/** Whether a jump that moved `cardsMoved` cards in `ms` was held up by BBO's
- *  card animation. Short jumps say too little to judge. */
-export function isSlowJump(ms, cardsMoved) {
-  return cardsMoved >= 4 && ms / cardsMoved > SLOW_MS_PER_CARD
-}
-
-/** The one-time tip: BBO's animation off makes jumps quicker. Stays until
- *  dismissed, in the corner, clear of the deal. */
-export function showAnimationTip(doc) {
-  if (doc.getElementById(ANIMATION_TIP_ID)) return
-  const box = doc.createElement('div')
-  box.id = ANIMATION_TIP_ID
-  box.setAttribute('role', 'status')
-  Object.assign(box.style, {
-    position: 'fixed',
-    bottom: '16px',
-    right: '16px',
-    zIndex: '2147483647',
-    background: '#333',
-    color: '#fff',
-    padding: '12px 16px',
-    borderRadius: '6px',
-    font: '14px/1.4 sans-serif',
-    maxWidth: '340px',
-    boxShadow: '0 2px 8px rgba(0,0,0,.3)',
-  })
-  const text = doc.createElement('div')
-  text.textContent =
-    'Tip from Bridge Craftwork DD: clicking an error jumps to its trick faster ' +
-    'with BBO\u2019s animation turned off. In BBO: Account \u2192 Settings \u2192 General \u2192 Animation.'
-  const ok = doc.createElement('button')
-  ok.textContent = 'Got it'
-  Object.assign(ok.style, {
-    marginTop: '8px',
-    padding: '4px 12px',
-    border: '0',
-    borderRadius: '4px',
-    background: '#fff',
-    color: '#333',
-    font: 'inherit',
-    cursor: 'pointer',
-  })
-  ok.onclick = () => box.remove()
-  box.append(text, ok)
-  doc.body.append(box)
-}
 
 const SUIT_BY_SYMBOL = { '♠': 'S', '♥': 'H', '♦': 'D', '♣': 'C' }
 const ERROR_FG = 'rgb(200, 0, 0)'
@@ -654,7 +598,6 @@ export function clearDeal(doc) {
  *  its buttons. */
 export function clearAll(doc) {
   clearDeal(doc)
-  doc.getElementById(ANIMATION_TIP_ID)?.remove()
   for (const el of doc.querySelectorAll(`.${CHIP_CLASS}, .${TOTALS_CLASS}`)) el.remove()
   syncPopout(doc, null)
   syncRestart(doc, null)
@@ -1203,7 +1146,6 @@ export function startDdOverlay({
   // goes back to the start. BBO does nothing itself on a card click (checked),
   // so nothing is overridden.
   let jumping = false
-  let tipChecked = false // the animation tip, at most once a visit
   const fast = (on) => win.postMessage({ source: `${TAG}:fast`, on }, win.location.origin)
   function jumpTo(viewer, trick) {
     const buttons = trickButtons(doc, defaultVisible, viewer)
@@ -1212,8 +1154,6 @@ export function startDdOverlay({
     // BBO animates each trick for about two seconds. The page hook cuts its
     // animation delays for the length of the jump, and only that long.
     fast(true)
-    const started = win.performance.now()
-    const cardsBefore = cardsInHands(viewer)
     stepToTrick({
       ...buttons,
       cards: () => cardsInHands(viewer),
@@ -1225,20 +1165,6 @@ export function startDdOverlay({
         fast(false)
         jumping = false
         schedule()
-        // The page hook cannot cut all of BBO's animation. When it still slows
-        // a jump, say once how to turn it off.
-        const moved = Math.abs(cardsBefore - cardsInHands(viewer))
-        if (!tipChecked && isSlowJump(win.performance.now() - started, moved)) {
-          tipChecked = true
-          storage
-            ?.get(ANIMATION_TIP_KEY)
-            .then((got) => {
-              if (got?.[ANIMATION_TIP_KEY]) return
-              showAnimationTip(doc)
-              return storage.set({ [ANIMATION_TIP_KEY]: true })
-            })
-            .catch(() => {})
-        }
       })
   }
 
