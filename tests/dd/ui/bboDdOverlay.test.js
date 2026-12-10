@@ -15,6 +15,9 @@ import {
   drawTable,
   cardsInHands,
   stepToTrick,
+  isSlowJump,
+  showAnimationTip,
+  ANIMATION_TIP_ID,
   alternativesForTrick,
   syncRestart,
   RESTART_ID,
@@ -532,6 +535,24 @@ describe('stepToTrick, a card at a time', () => {
     const v = fakeCardViewer({ lastCard: 18 })
     await stepToTrick({ ...v, trick: 9 })
     expect(v.played).toBe(18)
+  })
+})
+
+describe('the animation tip', () => {
+  it('calls a jump slow only when the animation held each card up', () => {
+    expect(isSlowJump(24 * 60, 24)).toBe(false) // animation off: a poll a card
+    expect(isSlowJump(24 * 400, 24)).toBe(true) // animation on
+    expect(isSlowJump(2000, 2)).toBe(false) // too short to judge
+  })
+
+  it('shows once on the page, says where the setting is, and goes when dismissed', () => {
+    showAnimationTip(doc)
+    showAnimationTip(doc)
+    const tips = doc.querySelectorAll(`#${ANIMATION_TIP_ID}`)
+    expect(tips).toHaveLength(1)
+    expect(tips[0].textContent).toContain('Settings')
+    tips[0].querySelector('button').click()
+    expect(doc.getElementById(ANIMATION_TIP_ID)).toBeNull()
   })
 })
 
