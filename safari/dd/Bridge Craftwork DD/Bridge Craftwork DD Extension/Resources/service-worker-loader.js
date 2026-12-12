@@ -1,1 +1,1 @@
-import './assets/ddBackground.js-DYNPy4QZ.js';
+import './assets/background.js-DYNPy4QZ.js';
