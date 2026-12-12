@@ -1,8 +1,8 @@
 # Bridge Craftwork DD — submission answers, paste-ready
 
-Version **1.1.1** for Chrome, Edge and Firefox (addons.mozilla.org); the Mac
-App Store stays on **1.1.0** until Apple approves it, and gets 1.1.1 after
-(the Xcode project's `MARKETING_VERSION` is still 1.1.0, deliberately). Built
+Version **1.1.1** in all four stores: Chrome, Edge, Firefox
+(addons.mozilla.org) and the Mac App Store, which got it once Apple had
+approved 1.1.0. Built
 with `EXT=dd scripts/package-stores.sh`, which writes
 `dist/packages/bridge-craftwork-dd-1.1.1-{chrome,edge,firefox,source}.zip` and
 refreshes the Xcode project's resources in `safari/dd/`.
@@ -17,7 +17,7 @@ which has been through review once; where this differs, it says why.
 | Chrome Web Store | **1.0.0 published**, [listing](https://chromewebstore.google.com/detail/bridge-craftwork-dd/afaopnjobibdnpfaplcfemliaoejpjgl); **1.1.0 submitted 23 Nov**, pending review. **1.1.0 published** by 9 Dec. **1.1.1 submitted 9 Dec** through the Chrome Web Store API (`scripts/upload-browsers.mjs dd chrome --submit`, its first use): PENDING_REVIEW. **1.1.1 published** by 10 Dec (the API's `fetchStatus`: PUBLISHED 1.1.1, nothing pending) |
 | Edge | **1.1.0 published**, [listing](https://microsoftedge.microsoft.com/addons/detail/oehjjelleedfafdeffbcmnigmolhemem) (Edge's public API, 27 Nov: version 1.1.0, Productivity). Submitted 23 Nov, a first listing, from Partner Center (the API refuses a first submission); product id e333c1ec-a2a4-488a-b3df-78d823995dd7, store id 0RDCKF299KZ1, crx id oehjjelleedfafdeffbcmnigmolhemem. **1.1.1 submitted 9 Dec** through the API (`scripts/upload-browsers.mjs dd edge --submit`); still 1.1.0 on the public API on 10 Dec, so in review |
 | Firefox | **1.1.0 approved and public**, [listing](https://addons.mozilla.org/en-US/firefox/addon/bridge-craftwork-dd/) (AMO's API, 27 Nov: status public, last updated 26 Nov). Submitted 23 Nov, a first listing, created in the Developer Hub. Listing icon and four screenshots uploaded through the API (`scripts/upload-browsers.mjs dd firefox --images`). **1.1.1 submitted 9 Dec** through the API, with source, reviewer notes and release notes; version id 6834659. **1.1.1 approved and public** 10 Dec (AMO's API: current version 1.1.1). (The first try got a 403 until the Firefox Add-on Distribution Agreement was accepted again at https://addons.mozilla.org/en-US/developers/addon/api/key/) |
-| Mac App Store | **1.1.0 build 202611230714 submitted 23 Nov**, in review; a first listing |
+| Mac App Store | **1.1.0 build 202611230714 submitted 23 Nov**, a first listing. **Approved, Ready for Distribution, 11 Dec**, [listing](https://apps.apple.com/app/bridge-craftwork-dd/id6838192935) (iTunes lookup: 1.1.0). **1.1.1 build 202612111910 uploaded 11 Dec** (`scripts/upload-apple.sh dd`); **submitted for review 11 Dec**, export compliance answered "None of the algorithms" (HTTPS through the OS only). Builds after this one declare `ITSAppUsesNonExemptEncryption = NO`, so App Store Connect stops asking |
 
 ---
 
@@ -215,7 +215,7 @@ The WebAssembly double-dummy solver (assets/bridge_solver_wasm_bg-*.wasm) is not
 
 ## Release notes — 1.1.1
 
-A fix to 1.1.0. Not yet for the Mac App Store, which is still reviewing 1.1.0.
+A fix to 1.1.0. The same text goes in the Mac App Store's "What's New".
 
 ```
 Clicking an error card now goes to its trick when BBO is set to Advance Card by Card, as well as Trick by Trick. Before, it did nothing in that mode.

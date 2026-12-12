@@ -20,7 +20,7 @@
 		1D15695E3098109B00A5A7BC /* bbo-page-hook.js in Resources */ = {isa = PBXBuildFile; fileRef = 1D1569593098109B00A5A7BC /* bbo-page-hook.js */; };
 		1D15695F3098109B00A5A7BC /* service-worker-loader.js in Resources */ = {isa = PBXBuildFile; fileRef = 1D15695A3098109B00A5A7BC /* service-worker-loader.js */; };
 		1D1569603098109B00A5A7BC /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 1D15695B3098109B00A5A7BC /* manifest.json */; };
-		1D1569613098109B00A5A7BC /* icons-dd in Resources */ = {isa = PBXBuildFile; fileRef = 1D15695C3098109B00A5A7BC /* icons-dd */; };
+		1D1569613098109B00A5A7BC /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 1D15695C3098109B00A5A7BC /* icons */; };
 		1D1569623098109B00A5A7BC /* assets in Resources */ = {isa = PBXBuildFile; fileRef = 1D15695D3098109B00A5A7BC /* assets */; };
 /* End PBXBuildFile section */
 
@@ -63,7 +63,7 @@
 		1D1569593098109B00A5A7BC /* bbo-page-hook.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "bbo-page-hook.js"; path = "Resources/bbo-page-hook.js"; sourceTree = "<group>"; };
 		1D15695A3098109B00A5A7BC /* service-worker-loader.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "service-worker-loader.js"; path = "Resources/service-worker-loader.js"; sourceTree = "<group>"; };
 		1D15695B3098109B00A5A7BC /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = Resources/manifest.json; sourceTree = "<group>"; };
-		1D15695C3098109B00A5A7BC /* icons-dd */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "icons-dd"; path = "Resources/icons-dd"; sourceTree = "<group>"; };
+		1D15695C3098109B00A5A7BC /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = Resources/icons; sourceTree = "<group>"; };
 		1D15695D3098109B00A5A7BC /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = assets; path = Resources/assets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -139,7 +139,7 @@
 				1D1569593098109B00A5A7BC /* bbo-page-hook.js */,
 				1D15695A3098109B00A5A7BC /* service-worker-loader.js */,
 				1D15695B3098109B00A5A7BC /* manifest.json */,
-				1D15695C3098109B00A5A7BC /* icons-dd */,
+				1D15695C3098109B00A5A7BC /* icons */,
 				1D15695D3098109B00A5A7BC /* assets */,
 			);
 			name = Resources;
@@ -238,7 +238,7 @@
 			files = (
 				1D1569623098109B00A5A7BC /* assets in Resources */,
 				1D15695E3098109B00A5A7BC /* bbo-page-hook.js in Resources */,
-				1D1569613098109B00A5A7BC /* icons-dd in Resources */,
+				1D1569613098109B00A5A7BC /* icons in Resources */,
 				1D1569603098109B00A5A7BC /* manifest.json in Resources */,
 				1D15695F3098109B00A5A7BC /* service-worker-loader.js in Resources */,
 			);
@@ -426,7 +426,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -461,7 +461,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -493,6 +493,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Bridge Craftwork DD/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Bridge Craftwork DD";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
@@ -502,7 +503,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -537,6 +538,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Bridge Craftwork DD/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Bridge Craftwork DD";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
@@ -546,7 +548,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1.0;
+				MARKETING_VERSION = 1.1.1;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
