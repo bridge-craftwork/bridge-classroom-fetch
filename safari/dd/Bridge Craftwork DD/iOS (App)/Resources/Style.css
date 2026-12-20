@@ -1,0 +1,68 @@
+:root {
+    color-scheme: light dark;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    min-height: 100vh;
+    margin: 0;
+    padding: max(24px, env(safe-area-inset-top)) 28px max(24px, env(safe-area-inset-bottom));
+    font: -apple-system-body;
+    text-align: center;
+}
+
+h1 {
+    font: -apple-system-title1;
+    font-weight: 600;
+    margin: 0;
+}
+
+h2 {
+    font: -apple-system-headline;
+    margin: 0 0 8px;
+}
+
+p {
+    margin: 0;
+    max-width: 480px;
+}
+
+section {
+    max-width: 480px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(128, 128, 128, 0.35);
+    text-align: left;
+}
+
+ol {
+    margin: 0;
+    padding-left: 1.4em;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
+.note {
+    font: -apple-system-footnote;
+    opacity: 0.75;
+}
+
+.button {
+    padding: 13px 24px;
+    border-radius: 12px;
+    background: #1a73e8;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}

@@ -52,6 +52,34 @@ www.bridgebase.com and bridge-classroom.org when Safari asks.
 
 No analytics, no tracking, no accounts. Open source.
 
+## Promotional text (iOS)
+Double-dummy review of any board in Bridge Base Online's hand viewer, right in
+Safari. The solver runs on your device; nothing is sent anywhere.
+
+## Description (iOS)
+See where the tricks went. Bridge Craftwork DD is a Safari extension that adds
+double-dummy review to Bridge Base Online's hand viewer, the page that opens when
+someone shares a link to a board.
+
+Open a board and:
+• The cards that cost a trick are marked in the hands, with the trick they were played to.
+• Tap one and the viewer goes straight to that trick. The hand that erred shows what it should have played: the double-dummy best cards in green, the rest in red.
+• On the table, the card that led and the card that won the trick are marked.
+• A double-dummy table shows what each side can make in every strain, with the contract played in green and the par result below it.
+
+The double-dummy solver runs inside the extension, on your iPhone or iPad. Nothing
+is sent to a server for analysis. The board is read from the page's own address; a
+link that only names its board is looked up from BBO the way the viewer itself
+does, without your login.
+
+Hide or show it any time from the viewer's Options menu.
+
+To start, open the app and follow its three steps: turn on the extension in
+Settings, open the sample board, then allow the extension on www.bridgebase.com
+from Safari's page menu.
+
+No analytics, no tracking, no accounts. Open source.
+
 ## Keywords
 bridge,double dummy,BBO,analysis,cardplay,declarer,defense,par,tricks,review
 
@@ -98,3 +126,24 @@ The solver runs locally (bundled WebAssembly). The only requests the extension
 makes are DD all's, to BBO's public History endpoints, one a second and without
 cookies, and, for a hand viewer link that only names its board, the one the
 viewer itself makes to look it up.
+
+## App Review notes (iOS)
+No account is needed to test this extension.
+
+On iPhone and iPad, enabling the extension in Settings is not sufficient on its
+own. Safari also requires per-website permission before any extension can run on a
+page, and until it is granted nothing appears and no error is shown.
+
+1. In Settings, open Apps > Safari > Extensions > Bridge Craftwork DD and turn on Allow Extension.
+2. Open the app and tap Open a Sample Board. It opens a board in BBO's public hand viewer, in Safari. If Safari is not the default browser, paste the address below into Safari.
+3. Open the page menu beside the address (on iPhone the address bar is usually at the BOTTOM of the screen), tap Bridge Craftwork DD and choose Always Allow.
+4. Reload the page.
+
+Two cards are then marked red, with "T9" beside them, and a double-dummy table
+with par appears at the lower left. Tap a marked card: the viewer goes to trick 9
+and the better plays are shown in green. Options has "Hide Bridge Craftwork DD".
+
+The solver runs on the device (bundled WebAssembly). The sample board is carried
+whole in its address:
+
+https://www.bridgebase.com/tools/handviewer.html?lin=pn%7CSouth%2CWest%2CNorth%2CEast%7Cst%7C%7Cmd%7C1S3HQJT3DAK92CQ954%2CSQT86542H6DTCJ832%2CSJ9HAK9874DJ87CK7%2CSAK7H52DQ6543CAT6%7Csv%7Cb%7Crh%7C%7Cah%7CSample%20board%7Cmb%7C1D%7Cmb%7C3S%7Cmb%7C4H%7Cmb%7C4S%7Cmb%7CP%7Cmb%7CP%7Cmb%7CP%7Cpc%7CHA%7Cpc%7CH2%7Cpc%7CH3%7Cpc%7CH6%7Cpc%7CHK%7Cpc%7CH5%7Cpc%7CHT%7Cpc%7CS2%7Cpc%7CS4%7Cpc%7CS9%7Cpc%7CSA%7Cpc%7CS3%7Cpc%7CS7%7Cpc%7CHJ%7Cpc%7CSQ%7Cpc%7CSJ%7Cpc%7CC2%7Cpc%7CC7%7Cpc%7CCT%7Cpc%7CCQ%7Cpc%7CDA%7Cpc%7CDT%7Cpc%7CD7%7Cpc%7CD3%7Cpc%7CDK%7Cpc%7CS5%7Cpc%7CD8%7Cpc%7CD4%7Cpc%7CCJ%7Cpc%7CCK%7Cpc%7CCA%7Cpc%7CC4%7Cpc%7CC6%7Cpc%7CC5%7Cpc%7CC8%7Cpc%7CH4%7Cpc%7CC3%7Cpc%7CH7%7Cpc%7CSK%7Cpc%7CC9%7Cmc%7C10%7C
