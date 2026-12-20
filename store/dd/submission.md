@@ -1,7 +1,9 @@
 # Bridge Craftwork DD — submission answers, paste-ready
 
 Version **1.1.2**, for all four stores: Chrome, Edge, Firefox
-(addons.mozilla.org) and the Mac App Store, which all serve 1.1.1. Built
+(addons.mozilla.org) and the Mac App Store. Sent to the first three on
+20 December 2026; the Mac version is ready to submit. Until approved, each
+serves 1.1.1. Built
 with `EXT=dd scripts/package-stores.sh`, which writes
 `dist/packages/bridge-craftwork-dd-1.1.2-{chrome,edge,firefox,source}.zip` and
 refreshes the Xcode project's resources in `safari/dd/`.
@@ -171,7 +173,8 @@ The extension analyses, on the user's device, the bridge boards the user opens i
 
 ## Notes for reviewers
 
-Paste for Firefox and Apple. Chrome's test instructions field takes 500
+Paste for Firefox (3,000 characters at most, counting each line break as two)
+and Apple. Chrome's test instructions field takes 500
 characters, so use the short version there:
 
 ```
@@ -188,9 +191,9 @@ The full version:
 ```
 To see the review without an account, open this board in BBO's public hand viewer:
 https://www.bridgebase.com/tools/handviewer.html?myhand=M-4748677413-1793548800
-The card that cost a trick is marked red with its trick number. Click it: the viewer goes to that trick, and the hand that erred shows the better cards in green. A double-dummy table with par is at the lower left. Options has "Hide Bridge Craftwork DD".
+The red card cost a trick. Click it: the viewer goes to that trick and shows the better cards in green. A double-dummy table with par is at the lower left. Options has "Hide Bridge Craftwork DD".
 
-The rest of the extension works inside Bridge Base Online's History panel, which requires a signed-in BBO account with played boards. We cannot supply one: BBO allows only one active session per account, so a shared login would sign reviewers out of one another, and a newly created account has no History to review.
+The rest of the extension works inside Bridge Base Online's History panel, which requires a signed-in BBO account with played boards. We cannot supply one: BBO allows one active session per account, and a new account has no History.
 
 A short recording of the whole extension in use, on a real BBO account, is here:
 https://bridge-craftwork.github.io/bridge-classroom-fetch/demo/dd/bridge-craftwork-dd.mp4

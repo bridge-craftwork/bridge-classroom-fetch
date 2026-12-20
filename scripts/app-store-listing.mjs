@@ -8,6 +8,10 @@
 //   scripts/app-store-listing.mjs fetch|dd --only text,review,build,shots,pricing
 //                                                      (also: info, age, rights)
 //
+//   scripts/app-store-listing.mjs fetch|dd --new-version
+//                                                      start the manifest's version if
+//                                                      the last one is already on sale
+//
 // A screenshot folder that does not exist yet (Fetch's iPad set, until it is
 // captured) is skipped with a note rather than failing the run.
 //
@@ -55,6 +59,7 @@ const CATEGORIES = ["UTILITIES", "PRODUCTIVITY"];
 
 const args = process.argv.slice(3);
 const DRY = args.includes("--dry-run");
+const NEW_VERSION = args.includes("--new-version");
 const onlyArg = args[args.indexOf("--only") + 1];
 const ONLY = args.includes("--only") ? new Set(onlyArg.split(",")) : null;
 const step = (name) => !ONLY || ONLY.has(name);
@@ -222,10 +227,29 @@ async function appInfoStep(app, listing) {
   }
 }
 
+// The "Release notes — <version>" block in store/<app>/submission.md, as the
+// browser stores get it.
+function releaseNotes(version) {
+  const text = fs.readFileSync(path.join(ROOT, `store/${APP_KEY}/submission.md`), "utf8");
+  const section = text.split(`## Release notes — ${version}\n`)[1];
+  const notes = section && /```\n([\s\S]*?)\n```/.exec(section.split("\n## ")[0])?.[1];
+  if (!notes) throw new Error(`no release notes for ${version} in store/${APP_KEY}/submission.md`);
+  return notes;
+}
+
 async function versionStep(app, platform, listing) {
   const versions = await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=${platform}&limit=5`);
   const editable = ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY"];
-  const version = versions.data.find((v) => editable.includes(v.attributes.appStoreState));
+  let version = versions.data.find((v) => editable.includes(v.attributes.appStoreState));
+  const manifestVersion = JSON.parse(fs.readFileSync(path.join(ROOT, `manifests/${APP_KEY}.json`), "utf8")).version;
+  if (!version && NEW_VERSION && !versions.data.some((v) => v.attributes.versionString === manifestVersion)) {
+    console.log(` ${platform} ${manifestVersion}: new version`);
+    const attributes = { platform, versionString: manifestVersion, releaseType: versions.data[0]?.attributes.releaseType ?? "AFTER_APPROVAL" };
+    const made = await api("POST", "/v1/appStoreVersions", { data: { type: "appStoreVersions", attributes,
+      relationships: { app: { data: { type: "apps", id: app.id } } } } });
+    if (DRY) return;
+    version = made.data;
+  }
   if (!version) { console.log(`  no editable ${platform} version (states: ${versions.data.map((v) => v.attributes.appStoreState).join(", ")})`); return; }
   const vs = version.attributes.versionString;
   console.log(` ${platform} ${vs} (${version.attributes.appStoreState})`);
@@ -237,7 +261,9 @@ async function versionStep(app, platform, listing) {
     await patch("appStoreVersionLocalizations", loc.id, loc.attributes, {
       description: listing.description, keywords: listing.keywords,
       promotionalText: listing.promotionalText, supportUrl: listing.supportUrl,
-    }, "description, keywords, promotional text, support URL");
+      // A first version has no What's New, and Apple refuses one.
+      ...(versions.data.some((v) => v.id !== version.id) ? { whatsNew: releaseNotes(vs) } : {}),
+    }, "description, keywords, promotional text, support URL, what's new");
   }
 
   if (step("review")) {
