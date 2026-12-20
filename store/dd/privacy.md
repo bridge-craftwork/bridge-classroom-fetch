@@ -1,6 +1,6 @@
 # Privacy Policy — Bridge Craftwork DD
 
-**Last updated:** 8 November 2026
+**Last updated:** 20 December 2026
 
 > The published policy is **<https://bridge-craftwork.com/dd/privacy/>**, the
 > URL the store listings point at, served from `site/dd/privacy/index.html` in
@@ -22,11 +22,15 @@ in more detail, and **DD all** asks Bridge Base for an event's boards.
   with the errors by you, your partner and the opponents.
 - **When you look back** at past events in History, it analyses the boards you
   open, from what Bridge Base's page has already loaded.
+- **On Bridge Base's hand viewer**, it analyses the board you have open, read
+  from the page's address. If the address only names the board, it looks the
+  board up from Bridge Base the way the page does, without your login.
 - **If you choose DD all**, it asks Bridge Base for the rest of an event's boards
   itself, the way Bridge Base's own page does: one request a second, without your
   login.
 
-It can be hidden or shown from the menu on Bridge Base's deal view.
+It can be hidden or shown from the menu on Bridge Base's deal view, or the hand
+viewer's Options.
 
 ## What it reads
 
@@ -42,9 +46,9 @@ On your device only, and never sent anywhere:
 - the analysis of each board, so going back to an event does not repeat the work
   (when storage runs short, about 3,500 boards, the oldest go);
 - a tally of errors for each event, for the list of tournaments;
-- a short note of the event you last played (its boards' numbers and results,
-  and your seat), so its tags survive a reload and it finds its row in your list
-  of tournaments; the next event replaces it;
+- a short note of the last few events you played (their boards' numbers and
+  results, and your seat), so their tags survive a reload and each finds its row
+  in your list of tournaments; the oldest goes as new ones start;
 - your display settings.
 
 None of this names any player. Removing the extension deletes all of it.
@@ -59,6 +63,8 @@ None of this names any player. Removing the extension deletes all of it.
   covers it from there.
 - **DD all**, when you choose it, sends requests to Bridge Base, with your
   username, as Bridge Base's own page does.
+- **A hand viewer link that only names its board** has that name sent to Bridge
+  Base to look the board up, as the page itself does.
 
 Nothing else. No analytics, no telemetry, no advertising, no tracking, and
 nothing is sold or shared.
@@ -69,7 +75,7 @@ nothing is sold or shared.
 |---|---|
 | `storage` | Keeps the analyses and your settings on your device |
 | `scripting` | Lets it see your boards as Bridge Base's page receives them, and briefly speed up Bridge Base's card animation when you jump to an error |
-| Site access to `www.bridgebase.com/v3/*` | The page it works on |
+| Site access to `www.bridgebase.com`: `/v3/*` and the hand viewer | The pages it works on |
 
 ## Source code
 

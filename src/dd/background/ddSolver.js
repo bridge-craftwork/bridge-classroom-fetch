@@ -62,10 +62,14 @@ const RESULTKEY_RE = /^(h\/\d+\/[\w:.-]+\/[\d :-]+|ARD\/[\w-]+\/[\w.~+-]+\/\d+)$
 // what BBO sent: "live:d~t~52031~1~16~0" from the game connection (the request's
 // own id), "ard:<tid>:<round>:<board>" from a daylong's ard.php.
 const LIVE_KEY_RE = /^(live:[\w~]+|ard:[\w-]+:\d*:\d+)$/
+// A hand viewer link names no board, so it is known by a hash of its LIN.
+const VIEWER_KEY_RE = /^hv:[0-9a-f]{64}$/
 
 export function isResultKey(key) {
   return (
-    typeof key === 'string' && key.length < 200 && (RESULTKEY_RE.test(key) || LIVE_KEY_RE.test(key))
+    typeof key === 'string' &&
+    key.length < 200 &&
+    (RESULTKEY_RE.test(key) || LIVE_KEY_RE.test(key) || VIEWER_KEY_RE.test(key))
   )
 }
 
