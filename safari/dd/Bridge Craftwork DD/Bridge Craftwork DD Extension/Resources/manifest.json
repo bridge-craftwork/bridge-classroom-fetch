@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bridge Craftwork DD",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Double-dummy review in Bridge Base Online's History panel: every card that cost a trick, and the better play.",
   "icons": {
     "16": "icons/dd/icon-16.png",
@@ -24,10 +24,19 @@
   "content_scripts": [
     {
       "js": [
-        "assets/ddContent.js-loader-BqaYt2o3.js"
+        "assets/ddContent.js-loader-De96IW_2.js"
       ],
       "matches": [
         "https://www.bridgebase.com/v3/*"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "js": [
+        "assets/handviewerContent.js-loader-C2mU4dWu.js"
+      ],
+      "matches": [
+        "https://www.bridgebase.com/tools/handviewer.html*"
       ],
       "run_at": "document_idle"
     },
@@ -59,9 +68,11 @@
       ],
       "resources": [
         "assets/preload-helper-ckwbz45p.js",
-        "assets/ddPlay-BxNVjhMX.js",
+        "assets/ddMenu-B5iSSLGT.js",
+        "assets/ddPlay-wFix64w_.js",
         "assets/browser-polyfill-CDc_Ui7X.js",
-        "assets/ddContent.js-CXihJCds.js"
+        "assets/ddContent.js-DG7wf40H.js",
+        "assets/handviewerContent.js-DDxZ7Yeq.js"
       ],
       "use_dynamic_url": false
     },
