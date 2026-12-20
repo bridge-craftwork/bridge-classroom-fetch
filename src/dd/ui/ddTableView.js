@@ -32,12 +32,14 @@ const CONTRACT_BG = '#d4edda'
 const CONTRACT_FG = '#155724'
 const GLYPH = { C: '♣', D: '♦', H: '♥', S: '♠', NT: 'NT' }
 
-function ensureStyle(doc) {
+export function ensureStyle(doc) {
   if (doc.getElementById(STYLE_ID)) return
   const style = doc.createElement('style')
   style.id = STYLE_ID
   style.textContent =
     `.${OWNS_CLASS} .bhDoubleDummy { display: none !important; }\n` +
+    // On the hand viewer theirs has an id instead, and holds their par too.
+    `.${OWNS_CLASS} #bhDoubleDummy { display: none !important; }\n` +
     // BBO's own rules leave table cells unstyled, but a page can change that.
     `.${DD_TABLE_CLASS} table { border-collapse: collapse; }\n` +
     `.${DD_TABLE_CLASS} th, .${DD_TABLE_CLASS} td { border: 0.5px solid ${RULE}; ` +
@@ -45,7 +47,7 @@ function ensureStyle(doc) {
   ;(doc.head ?? doc.documentElement).appendChild(style)
 }
 
-function buildTable(doc, rows, contract) {
+export function buildTable(doc, rows, contract) {
   const table = doc.createElement('table')
   Object.assign(table.style, {
     borderCollapse: 'collapse',

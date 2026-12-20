@@ -36,7 +36,7 @@ code{font-family:var(--font-mono);font-size:13.5px;background:var(--color-backgr
 <main class="page">
 <article class="doc">
 <h1>Bridge Craftwork DD — privacy policy</h1>
-<p class="updated">Last updated 28 November 2026</p>
+<p class="updated">Last updated 20 December 2026</p>
 <p class="lede">Bridge Craftwork DD follows the boards you play and look back at on Bridge Base
 Online, and works out the double-dummy errors on your own device. Nothing leaves your browser
 unless you ask: <strong>DD Details</strong> sends one board to be shown in more detail, and
@@ -48,10 +48,14 @@ unless you ask: <strong>DD Details</strong> sends one board to be shown in more 
 with the errors by you, your partner and the opponents.</li>
 <li><strong>When you look back</strong> at past events in History, it analyses the boards you
 open, from what Bridge Base's page has already loaded.</li>
+<li><strong>On Bridge Base's hand viewer</strong>, it analyses the board you have open, read from
+the page's address. If the address only names the board, it looks the board up from Bridge Base
+the way the page does, without your login.</li>
 <li><strong>If you choose DD all</strong>, it asks Bridge Base for the rest of an event's boards
 itself, the way Bridge Base's own page does: one request a second, without your login.</li>
 </ul>
-<p>It can be hidden or shown from the menu on Bridge Base's deal view.</p>
+<p>It can be hidden or shown from the menu on Bridge Base's deal view, or the hand viewer's
+Options.</p>
 
 <h2>What it reads</h2>
 <p>Only Bridge Base's own record of your boards: the deal, the auction, the play, the result and
@@ -64,9 +68,9 @@ your login or password, or anything else on the page or in your browser.</p>
 <li>the analysis of each board, so going back to an event does not repeat the work (when storage
 runs short, about 3,500 boards, the oldest go);</li>
 <li>a tally of errors for each event, for the list of tournaments;</li>
-<li>a short note of the event you last played (its boards' numbers and results, and your seat),
-so its tags survive a reload and it finds its row in your list of tournaments; the next event
-replaces it;</li>
+<li>a short note of the last few events you played (their boards' numbers and results, and your
+seat), so their tags survive a reload and each finds its row in your list of tournaments; the
+oldest goes as new ones start;</li>
 <li>your display settings.</li>
 </ul>
 <p>None of this names any player. Removing the extension deletes all of it.</p>
@@ -81,6 +85,8 @@ bridge-craftwork.com/bridge-solver. The
 covers it from there.</li>
 <li><strong>DD all</strong>, when you choose it, sends requests to Bridge Base, with your
 username, as Bridge Base's own page does.</li>
+<li><strong>A hand viewer link that only names its board</strong> has that name sent to Bridge
+Base to look the board up, as the page itself does.</li>
 </ul>
 <p>Nothing else. No analytics, no telemetry, no advertising, no tracking, and nothing is sold or
 shared.</p>
@@ -90,7 +96,7 @@ shared.</p>
 <tr><th>Permission</th><th>Why</th></tr>
 <tr><td><code>storage</code></td><td>Keeps the analyses and your settings on your device</td></tr>
 <tr><td><code>scripting</code></td><td>Lets it see your boards as Bridge Base's page receives them, and briefly speed up Bridge Base's card animation when you jump to an error</td></tr>
-<tr><td>Access to <code>www.bridgebase.com/v3/</code></td><td>The page it works on</td></tr>
+<tr><td>Access to <code>www.bridgebase.com</code>: <code>/v3/</code> and the hand viewer</td><td>The pages it works on</td></tr>
 </table>
 
 <h2>Source code</h2>

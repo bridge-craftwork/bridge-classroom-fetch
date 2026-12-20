@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bridge Craftwork DD",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Double-dummy review in Bridge Base Online's History panel: every card that cost a trick, and what should have been played instead.",
   "icons": {
     "16": "icons/dd/icon-16.png",
@@ -25,6 +25,11 @@
     {
       "matches": ["https://www.bridgebase.com/v3/*"],
       "js": ["src/dd/ui/ddContent.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.bridgebase.com/tools/handviewer.html*"],
+      "js": ["src/dd/ui/handviewerContent.js"],
       "run_at": "document_idle"
     },
     {

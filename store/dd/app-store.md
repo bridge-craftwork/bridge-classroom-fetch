@@ -29,6 +29,7 @@ Open an event in BBO's History and, for every board you open:
 • A double-dummy table shows what every seat can make in every strain, with the contract played in green and the par contracts in bold. The result at the table sits beside the deal.
 • Each board in the list is tagged with the errors by you, your partner and the opponents, or "clean". The event's totals sit beside BBO's own score.
 • A DD Details button opens the board in the detailed double-dummy viewer, by way of Bridge Classroom.
+• BBO's hand viewer gets the same review: open a board there and its error cards are marked, a click goes straight to the trick, and the double-dummy table and par sit in the corner.
 
 On the list of Recent tournaments, each event you have analysed shows its tally
 as me-partner-opponents, so you can see how your results line up with the
@@ -38,11 +39,13 @@ fills in today, the last 7 or 30 days, or everything listed.
 
 The double-dummy solver runs inside the extension, on your Mac. Nothing is sent
 to a server for analysis. Boards are read from what BBO's own page has already
-received, in History or at the table. Only DD all asks BBO for anything: it
-requests the boards from BBO's public History pages, one a second, without your
-login. Analyses stay on your Mac, so going back to an event is instant.
+received, in History or at the table. Only DD all asks BBO for boards: it
+requests them from BBO's public History pages, one a second, without your login.
+(A hand viewer link that only names its board is looked up the way the viewer
+itself does.) Analyses stay on your Mac, so going back to an event is instant.
 
-Hide or show it any time from the menu on BBO's deal view.
+Hide or show it any time from the menu on BBO's deal view, or the hand
+viewer's Options.
 
 To start, open the app and turn on the extension in Safari, then allow it on
 www.bridgebase.com and bridge-classroom.org when Safari asks.
@@ -68,7 +71,14 @@ is granted on www.bridgebase.com, nothing appears, with no error. Until it is
 granted on bridge-classroom.org, DD Details opens a page saying the extension
 did not respond; allow it there and reload that page, and the board arrives.
 
-This extension works inside Bridge Base Online's History panel, which requires
+To see the review without an account, open this board in BBO's public hand viewer:
+https://www.bridgebase.com/tools/handviewer.html?myhand=M-4748677413-1793548800
+The card that cost a trick is marked red with its trick number. Click it: the
+viewer goes to that trick, and the hand that erred shows the better cards in
+green. A double-dummy table with par is at the lower left. Options has "Hide
+Bridge Craftwork DD".
+
+The rest works inside Bridge Base Online's History panel, which requires
 a signed-in BBO account with played boards. We cannot supply one: BBO allows
 only one active session per account, so a shared login would sign reviewers out
 of one another, and a newly created account has no History to review.
@@ -86,4 +96,5 @@ To see it with your own account, if you have one with recent tournament play:
 
 The solver runs locally (bundled WebAssembly). The only requests the extension
 makes are DD all's, to BBO's public History endpoints, one a second and without
-cookies.
+cookies, and, for a hand viewer link that only names its board, the one the
+viewer itself makes to look it up.

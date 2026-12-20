@@ -234,6 +234,22 @@ a floating overlay: the auction occupies top-right where the overlay pins, BBO's
 controls run along the bottom, and BBO Helper draws a double-dummy table
 bottom-left.
 
+**DD's review on this page** (`src/dd/ui/handviewerDd.js`, 1.1.2; checked live
+20 Dec 2026). `myhand=` is fetched as the page does, from `tools/mh.php?id=`, which
+redirects to `webutil.bridgebase.com/v2/mh_handxml.php` and answers without a login.
+
+- The page is BBO's old one, in quirks mode: four `.handDivStyle` in the order
+  S, W, N, E, each card a `.cardDivStyle`, rewritten a suit at a time with
+  `innerHTML`. That takes our badge but leaves our colours, so both are checked.
+- Played cards stay in the hand, grey (`color="808080"`), unless Options hides them.
+- **Jumping needs no page script.** `next()` plays one card and the rest of the trick on
+  500 ms timers, but first finishes any trick under way (`killTimer`). So Next
+  pressed repeatedly runs through the play at once, ending a card too far, and
+  Previous takes that card back. 80 jumps on random play landed right, 1–7 ms each.
+- BBO's DD numbers ask `dd.php` again at every card, so a jump puts them away first.
+- With pictures of cards there is nothing to mark; only the table is drawn.
+- BBO Helper's table here is `#bhDoubleDummy` (a class in v3), and holds its par.
+
 ### 3.6a Where the button goes on each BBO page
 
 The floating overlay is the fallback, not the preference — it pins to the
@@ -395,7 +411,14 @@ stored.
 (`52031` live, `#94532` in the list). Left like that, the row stayed blank until
 every board was clicked again (18 Nov 2026). So `ddl:table` also records when its
 first board was seen (`t0`), and when the list loads, `attachLive` ties it to the
-row whose `ustarted`…`ended` holds that moment — one event is played at a time.
+row whose `ustarted`…`ended` holds that moment — one event is played at a time,
+daylongs and instant tournaments aside, whose rows are never taken (a daylong's
+spans a day). The list on hand during play predates the event, so its row may be
+missing: up to 1.1.1 a daylong, or an event that ended within 15 minutes before,
+was taken instead and kept (20 Dec 2026). The last few events played are held
+(`past`), so one played before the list is opened is not lost to the next.
+The board list can also be seen before the tie is made, as with #4492 on 20 Dec
+2026, and BBO sends it once a visit; so lists already seen are noted again after it.
 `ended` is BBO's local clock, used only as an offset from `started`'s. The tally is
 counted from the live analyses at once, with total unknown (shown with `*`), and
 notes each board's live key; when the event's board list is seen, `event()` copies

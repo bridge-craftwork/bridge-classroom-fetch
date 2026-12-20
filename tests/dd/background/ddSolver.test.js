@@ -327,6 +327,72 @@ describe('createDdSolver', () => {
       expect(loads).toBe(before)
     })
 
+    // The list on hand while playing is the one loaded before the event began,
+    // so the event's own row is not in it yet (20 Dec 2026).
+    it('is not tied to a daylong that was open at the time', async () => {
+      const daylong = {
+        tkey: 'ARDARD:9ca06e6d.da89.11f1.8901.ac1f6b5a106e-1794041999',
+        started: started - 8 * 3600000,
+        ended: started + 17 * 3600000,
+      }
+      await play()
+      expect(await solver.attachLive([daylong])).toBeNull()
+      expect(await solver.attachLive([daylong, row])).toBe(tkey)
+      expect((await solver.tallies([daylong.tkey]))[daylong.tkey]).toBeUndefined()
+    })
+
+    it('is not tied to the event that ended just before it', async () => {
+      const before = {
+        tkey: '33871-1793545200',
+        started: started - 3600000,
+        ended: started - 4 * 60000,
+      }
+      await play()
+      expect(await solver.attachLive([before])).toBeNull()
+      expect(await solver.attachLive([before, row])).toBe(tkey)
+    })
+
+    it('is kept when another event is played before the list is opened', async () => {
+      await play()
+      clock = started + 65 * 60000
+      const next = 'live:d~t~52032~1~1~0'
+      await solver.trace(next, board(5).lin)
+      await solver.noteLive('52032~1', { number: 1, resultkey: next, result: null, mySeat: 'N' })
+      const later = {
+        tkey: '33879-1793552400',
+        started: started + 3600000,
+        ended: started + 116 * 60000,
+      }
+      expect(await solver.attachLive([row, later])).toBe(later.tkey)
+      const { hk } = board(1)
+      const { entries } = await solver.event(tkey, [
+        { number: 1, resultkey: hk, result: '3NS+2', mySeat: 'N' },
+      ])
+      expect(entries[hk].contract).toBe('3NT')
+      expect((await solver.liveTable()).event).toBe('52032~1')
+    })
+
+    it('moves from a wrong row an earlier version tied it to', async () => {
+      const wrong = {
+        tkey: '33871-1793545200',
+        started: started - 3600000,
+        ended: started - 4 * 60000,
+      }
+      await play()
+      storage.data[LIVE_TABLE_KEY].tkey = wrong.tkey
+      storage.data[TALLY_PREFIX + wrong.tkey] = {
+        v: 2,
+        total: 12,
+        b: { 1: [0, 0, 1], 2: [1, 0, 0] },
+        live: { 1: { k: live, r: '3NS+2' } },
+      }
+      expect(await solver.attachLive([wrong, row])).toBe(tkey)
+      const got = await solver.tallies([tkey, wrong.tkey])
+      expect(got[tkey].b[1]).toEqual([0, 0, 1])
+      expect(got[wrong.tkey].b).toEqual({ 2: [1, 0, 0] })
+      expect(got[wrong.tkey].live).toEqual({})
+    })
+
     it('carries nothing over when the results disagree', async () => {
       await play()
       await solver.attachLive([row])

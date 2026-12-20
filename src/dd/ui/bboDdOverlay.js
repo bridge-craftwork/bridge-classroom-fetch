@@ -52,8 +52,8 @@ import {
 import { drawDdTable, clearDdTables, syncResult } from './ddTableView.js'
 
 const TAG = 'bridge-classroom-bbo'
-const BADGE_CLASS = 'bc-dd-trick'
-const PILL_CLASS = 'bc-dd-cost'
+export const BADGE_CLASS = 'bc-dd-trick'
+export const PILL_CLASS = 'bc-dd-cost'
 const CHEVRON_CLASS = 'bc-dd-lead'
 const CHIP_CLASS = 'bc-dd-chip'
 const TOTALS_CLASS = 'bc-dd-totals'
@@ -64,12 +64,12 @@ const SUIT_BY_SYMBOL = { '♠': 'S', '♥': 'H', '♦': 'D', '♣': 'C' }
 const ERROR_FG = 'rgb(200, 0, 0)'
 // The bridge-solver site's play-table convention (web/src/components/
 // PlayTrace.vue there), so a board reads the same in both places.
-const COST_CHIP = 'rgba(216, 72, 72, 0.28)' // --cost-mild
+export const COST_CHIP = 'rgba(216, 72, 72, 0.28)' // --cost-mild
 const COST_BAD = '#c62828' // declarer lost a trick
 const COST_GOOD = '#1d7a3f' // the defence gave one back
-const LEAD_BG = '#e8eef5'
-const LEAD_BAR = '#5b86b5'
-const WON_BG = '#d4edda' // --green-pale
+export const LEAD_BG = '#e8eef5'
+export const LEAD_BAR = '#5b86b5'
+export const WON_BG = '#d4edda' // --green-pale
 const ALT_GOOD = 'rgba(46, 160, 67, 0.34)' // --alt-good
 const ALT_BAD = 'rgba(216, 72, 72, 0.34)' // --alt-bad
 // Partner in orange, not your red: whose error it was should read at a
@@ -91,7 +91,7 @@ const defaultVisible = (el) =>
 // The suit in a symbol's text. Apple platforms draw bare suit characters as
 // emoji, so a page may add a variation selector (U+FE0E) after them: an exact
 // match on the text would miss it.
-const suitIn = (text) => SUIT_BY_SYMBOL[/[♠♥♦♣]/u.exec(String(text ?? ''))?.[0]]
+export const suitIn = (text) => SUIT_BY_SYMBOL[/[♠♥♦♣]/u.exec(String(text ?? ''))?.[0]]
 
 // ── Reading BBO's hand diagram ───────────────────────────────────────────────
 
@@ -275,7 +275,7 @@ function unmarkCard(el) {
 
 // Errors only. Every card's trick is known, but numbering all 52 makes a
 // diagram nobody can read at a glance; the errors are what to look at.
-function errorMark(played) {
+export function errorMark(played) {
   if (!(played?.cost > 0)) return null
   const info = played
   return {
@@ -302,7 +302,7 @@ function errorMark(played) {
 // What the player who erred could have played instead, shown in their hand
 // while the trick with the error is on the table: the bridge-solver site's
 // node colours — green for double-dummy best, red otherwise.
-function altMark({ good, cost }) {
+export function altMark({ good, cost }) {
   return {
     key: `alt:${good ? 'good' : cost}`,
     apply(el, doc) {
@@ -356,7 +356,7 @@ export function alternativesForTrick(summaryTrace, showing, nodes) {
 
 /** The round signed badge: "−1" red when the declaring side gave a trick away,
  *  "+1" green when the defence handed one back. */
-function costPill(doc, signed) {
+export function costPill(doc, signed) {
   const pill = doc.createElement('span')
   pill.className = PILL_CLASS
   pill.textContent = signed > 0 ? `+${signed}` : `−${-signed}`
@@ -378,7 +378,7 @@ function costPill(doc, signed) {
   return pill
 }
 
-function costText(signed) {
+export function costText(signed) {
   const n = Math.abs(signed)
   const tricks = `${n} trick${n === 1 ? '' : 's'}`
   return signed > 0 ? `Defence gave back ${tricks}` : `Declarer's side lost ${tricks}`
@@ -1308,6 +1308,12 @@ export function startDdOverlay({
     const events = state.events.map(({ tkey, started, ended }) => ({ tkey, started, ended }))
     const res = await sendMessage({ type: 'dd-live-attach', events })
     if (res?.tkey) await refreshTallies([res.tkey])
+    // Board lists seen before their event was tied to its row: analyses are carried
+    // over as a list is noted, and BBO sends each list only once a visit.
+    for (const list of [...state.lists.values()]) {
+      if (list.boards.every((b) => state.entries.has(b.resultkey))) continue
+      await noteList(list, list.username || state.username)
+    }
   }
 
   async function refreshEvents() {

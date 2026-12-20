@@ -1,10 +1,9 @@
 # Bridge Craftwork DD — submission answers, paste-ready
 
-Version **1.1.1** in all four stores: Chrome, Edge, Firefox
-(addons.mozilla.org) and the Mac App Store, which got it once Apple had
-approved 1.1.0. Built
+Version **1.1.2**, for all four stores: Chrome, Edge, Firefox
+(addons.mozilla.org) and the Mac App Store, which all serve 1.1.1. Built
 with `EXT=dd scripts/package-stores.sh`, which writes
-`dist/packages/bridge-craftwork-dd-1.1.1-{chrome,edge,firefox,source}.zip` and
+`dist/packages/bridge-craftwork-dd-1.1.2-{chrome,edge,firefox,source}.zip` and
 refreshes the Xcode project's resources in `safari/dd/`.
 
 Modelled on Fetch's [store/fetch/submission.md](../../store/fetch/submission.md),
@@ -50,12 +49,13 @@ Open an event in BBO's History and, for every board you open:
 • A double-dummy table shows what every seat can make in every strain, with the contract played in green and the par contracts in bold. The result at the table sits beside the deal.
 • Each board in the list is tagged with the errors by you, your partner and the opponents, or "clean". The event's totals sit beside BBO's own score.
 • A DD Details button opens the board in the detailed double-dummy viewer, by way of Bridge Classroom.
+• BBO's hand viewer gets the same review: open a board there and its error cards are marked, a click goes straight to the trick, and the double-dummy table and par sit in the corner.
 
 On the list of Recent tournaments, each event you have analysed shows its tally as me-partner-opponents, so you can see how your results line up with the errors on each side, including the event you have just played. A * means some of its boards are still to do. DD all fills in a whole event, and the DD menu fills in today, the last 7 or 30 days, or everything listed.
 
-The double-dummy solver runs inside the extension, on your device. Nothing is sent to a server for analysis. Boards are read from what BBO's own page has already received, in History or at the table. Only DD all asks BBO for anything: it requests the boards from BBO's public History pages, one a second, without your login. Analyses stay on your device, so going back to an event is instant.
+The double-dummy solver runs inside the extension, on your device. Nothing is sent to a server for analysis. Boards are read from what BBO's own page has already received, in History or at the table. Only DD all asks BBO for boards: it requests them from BBO's public History pages, one a second, without your login. (A hand viewer link that only names its board is looked up the way the viewer itself does.) Analyses stay on your device, so going back to an event is instant.
 
-Hide or show it any time from the menu on BBO's deal view.
+Hide or show it any time from the menu on BBO's deal view, or the hand viewer's Options.
 
 No analytics, no tracking, no accounts. Open source.
 ```
@@ -96,7 +96,7 @@ domains.
 ## Single purpose
 
 ```
-Show a double-dummy review of the boards the user opens in Bridge Base Online's History panel.
+Show a double-dummy review of the boards the user opens in Bridge Base Online's History panel and hand viewer.
 ```
 
 ---
@@ -106,7 +106,7 @@ Show a double-dummy review of the boards the user opens in Bridge Base Online's 
 **storage**
 
 ```
-Keeps the double-dummy analysis of each board and a small per-event error tally on the user's device, so returning to an event does not repeat the work and the list of tournaments keeps its numbers. While the user plays, it also keeps a short note of the event being played (each board's number, key and result, and the user's seat), replaced when the next event starts, so the tags survive a reload and the event can be matched to its row in the list of tournaments. It remembers whether the user has hidden the display and whether the list shows dates. The oldest analyses are deleted when space runs short. Nothing stored names a player, and nothing stored is transmitted anywhere.
+Keeps the double-dummy analysis of each board and a small per-event error tally on the user's device, so returning to an event does not repeat the work and the list of tournaments keeps its numbers. While the user plays, it also keeps a short note of the last few events played (each board's number, key and result, and the user's seat), the oldest dropped as new ones start, so the tags survive a reload and the event can be matched to its row in the list of tournaments. It remembers whether the user has hidden the display and whether the list shows dates. The oldest analyses are deleted when space runs short. Nothing stored names a player, and nothing stored is transmitted anywhere.
 ```
 
 **scripting**
@@ -119,6 +119,13 @@ Registers one small script on www.bridgebase.com/v3/ that runs in the page's own
 
 ```
 www.bridgebase.com/v3/ — Bridge Base Online's web client, whose History panel the review is drawn on. No other host permission is requested. Two things the user chooses send anything: DD Details opens the board on bridge-classroom.org, and that page passes it to the viewer at bridge-craftwork.com/bridge-solver; DD all requests the event's boards from webutil.bridgebase.com, BBO's public History endpoints, which allow any origin, one request a second and without cookies.
+```
+
+**Content script on `www.bridgebase.com/tools/handviewer.html`** — no host
+permission is requested beyond the same site's. If a field asks:
+
+```
+Draws the same double-dummy review on Bridge Base Online's hand viewer, the page BBO opens for a single board. The board is read from the page's own address; if the address only names the board, it is looked up from BBO without cookies, as the page itself does. It steps the viewer with the page's own Next and Previous buttons.
 ```
 
 **Content script on `bridge-classroom.org` / `.com`** — no host permission is
@@ -157,7 +164,7 @@ unrelated purposes; not used for creditworthiness or lending.
 **If a free-text field is offered**
 
 ```
-The extension analyses, on the user's device, the bridge boards the user opens in Bridge Base Online's History panel, from the copy of that data BBO's own page has already loaded, or the boards the user asks for with DD all, which it requests from BBO's public History endpoints without cookies. The analyses and per-event error tallies are kept in extension storage on the device and name no player. Nothing leaves the device for us or a third party unless the user clicks DD Details on a board, which opens that one board, with the players' BBO usernames, on bridge-classroom.org, which passes it to the viewer at bridge-craftwork.com/bridge-solver. No analytics, no telemetry, no third-party endpoint.
+The extension analyses, on the user's device, the bridge boards the user opens in Bridge Base Online's History panel, from the copy of that data BBO's own page has already loaded, or the boards the user asks for with DD all, which it requests from BBO's public History endpoints without cookies, or a board open in BBO's hand viewer. The analyses and per-event error tallies are kept in extension storage on the device and name no player. Nothing leaves the device for us or a third party unless the user clicks DD Details on a board, which opens that one board, with the players' BBO usernames, on bridge-classroom.org, which passes it to the viewer at bridge-craftwork.com/bridge-solver. No analytics, no telemetry, no third-party endpoint.
 ```
 
 ---
@@ -168,15 +175,22 @@ Paste for Firefox and Apple. Chrome's test instructions field takes 500
 characters, so use the short version there:
 
 ```
-Needs a signed-in Bridge Base Online account with played boards. We can't supply one: BBO allows one session per account; a new account has no history. Demo:
+No account needed: open
+https://www.bridgebase.com/tools/handviewer.html?myhand=M-4748677413-1793548800
+The red card is an error; click it. Table and par at lower left.
+The rest needs a BBO account with played boards, which we can't supply. Demo:
 https://bridge-craftwork.github.io/bridge-classroom-fetch/demo/dd/bridge-craftwork-dd.mp4
-With an account: www.bridgebase.com/v3/ > History > Recent tournaments > any event. Boards get error tags. Click a marked card to step to its trick. DD all analyses the event; the list's DD column shows tallies. Menu has Hide/Show.
+With an account: www.bridgebase.com/v3/ > History > Recent tournaments > any event.
 ```
 
 The full version:
 
 ```
-This extension works inside Bridge Base Online's History panel, which requires a signed-in BBO account with played boards. We cannot supply one: BBO allows only one active session per account, so a shared login would sign reviewers out of one another, and a newly created account has no History to review.
+To see the review without an account, open this board in BBO's public hand viewer:
+https://www.bridgebase.com/tools/handviewer.html?myhand=M-4748677413-1793548800
+The card that cost a trick is marked red with its trick number. Click it: the viewer goes to that trick, and the hand that erred shows the better cards in green. A double-dummy table with par is at the lower left. Options has "Hide Bridge Craftwork DD".
+
+The rest of the extension works inside Bridge Base Online's History panel, which requires a signed-in BBO account with played boards. We cannot supply one: BBO allows only one active session per account, so a shared login would sign reviewers out of one another, and a newly created account has no History to review.
 
 A short recording of the whole extension in use, on a real BBO account, is here:
 https://bridge-craftwork.github.io/bridge-classroom-fetch/demo/dd/bridge-craftwork-dd.mp4
@@ -189,7 +203,7 @@ To see it with your own account, if you have one with recent tournament play:
 5. DD Details opens the board on bridge-classroom.org, which passes it to the viewer at bridge-craftwork.com/bridge-solver.
 6. "DD all" above Results analyses the whole event. On the Recent tournaments list, the last column is headed DD: analysed events show errors as me-partner-opponents, and its menu runs a date range.
 
-The solver runs locally (bundled WebAssembly). The only requests the extension makes are DD all's, to BBO's public History endpoints, one a second and without cookies.
+The solver runs locally (bundled WebAssembly). The only requests the extension makes are DD all's, to BBO's public History endpoints, one a second and without cookies, and, for a hand viewer link that only names its board, the one the viewer itself makes to look it up.
 ```
 
 **Apple: add this.** As with Fetch, a reviewer who skips it sees nothing. The
@@ -209,6 +223,17 @@ Its source archive is the whole repository, which builds Fetch by default:
 Build: ./build.sh dd (runs npm ci, then EXT=dd BROWSER=firefox npx vite build) — output in dist/dd-firefox. We have verified that this reproduces the uploaded package byte for byte from the attached source archive. The archive also builds our other add-on, Bridge Classroom Fetch; the dd argument selects this one.
 
 The WebAssembly double-dummy solver (assets/bridge_solver_wasm_bg-*.wasm) is not compiled by this build. scripts/fetch-solver-wasm.mjs downloads it from release v2.3.0 of our open-source solver, https://github.com/bridge-craftwork/bridge-solver (MIT OR Apache-2.0), and stops unless its SHA-256 matches scripts/solver-wasm.release.json. Its Rust source is that repository's wasm/ at tag v2.3.0, built by the release workflow with wasm-pack build wasm --release --target web. BUILD.md has the details.
+```
+
+---
+
+## Release notes — 1.1.2
+
+The same text goes in the Mac App Store's "What's New".
+
+```
+New: the review now works on BBO's hand viewer too. Error cards are marked, a click goes straight to the trick and shows the better plays, and a double-dummy table with par sits in the corner. Hide or show it from the viewer's Options menu.
+Fixed: boards analysed while you played could be missing their tags when you opened the event in History later.
 ```
 
 ---
