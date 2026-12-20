@@ -395,7 +395,12 @@ stored.
 (`52031` live, `#94532` in the list). Left like that, the row stayed blank until
 every board was clicked again (18 Nov 2026). So `ddl:table` also records when its
 first board was seen (`t0`), and when the list loads, `attachLive` ties it to the
-row whose `ustarted`…`ended` holds that moment — one event is played at a time.
+row whose `ustarted`…`ended` holds that moment — one event is played at a time,
+daylongs and instant tournaments aside, whose rows are never taken (a daylong's
+spans a day). The list on hand during play predates the event, so its row may be
+missing: up to 1.1.1 a daylong, or an event that ended within 15 minutes before,
+was taken instead and kept (20 Dec 2026). The last few events played are held
+(`past`), so one played before the list is opened is not lost to the next.
 `ended` is BBO's local clock, used only as an offset from `started`'s. The tally is
 counted from the live analyses at once, with total unknown (shown with `*`), and
 notes each board's live key; when the event's board list is seen, `event()` copies

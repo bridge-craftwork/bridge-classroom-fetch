@@ -33,9 +33,16 @@ const LIVE_EVENT_RE = /^[\w~.-]{1,80}$/
 const LIVE_RESULT_RE = /^[\w=+-]{1,20}$/
 // The event being played is tied to its row in Recent tournaments by time: the
 // row whose start and end hold the moment its first board was seen. BBO's
-// minutes are whole, and a board can be opened in History just after the end.
+// minutes are whole, hence the slack. No more of it than that: events run back to
+// back, and the list on hand while playing was loaded before the event began, so
+// the row that fits may be missing and its neighbour must not be taken instead.
 const LIVE_EARLY = 2 * 60 * 1000
-const LIVE_LATE = 15 * 60 * 1000
+const LIVE_LATE = 2 * 60 * 1000
+// Never the event played over the game connection, yet a daylong's row spans a
+// day and holds every other event's first board.
+const SOLO_TKEY = /^(ARD|SB:)/
+// Events kept besides the latest, for one played before the list was opened.
+const MAX_PAST = 5
 export const MAX_BOARDS = 3500
 const PRUNE_TO = 3000
 const PRUNE_EVERY = 200
@@ -296,58 +303,81 @@ export function createDdSolver({ loadSolver, storage, now = () => Date.now() }) 
     }
   }
 
-  /** The event last played (noteLive), tied to its row among `events` ([{ tkey,
-   *  started, ended }], epoch ms): its boards' analyses counted in that event's
-   *  tally, and each board's live key noted there for `event` to carry over.
+  /** The events lately played (noteLive), each tied to its row among `events`
+   *  ([{ tkey, started, ended }], epoch ms): its boards' analyses counted in that
+   *  row's tally, and each board's live key noted there for `event` to carry over.
    *  The tally has no total until the event's board list is seen. Resolves to
-   *  the tkey, or null when no row fits. Tied once: later calls use the same row. */
+   *  the latest event's tkey, or null when no row fits it yet. */
   function attachLive(events) {
     const run = liveTurn.then(async () => {
       // No twelve-hour limit here, as liveTable has: the row's times are the
       // check, and a list opened the evening after a noon game still counts it.
       const held = (await storage.get(LIVE_TABLE_KEY))[LIVE_TABLE_KEY]
       if (!held?.boards) return null
-      const seen = held.t0 ?? held.t
-      const all = (Array.isArray(events) ? events : []).filter((e) => isTkey(e?.tkey))
-      const match = held.tkey
-        ? all.find((e) => e.tkey === held.tkey)
-        : all
-            .filter(
-              (e) =>
-                Number.isFinite(e.started) &&
-                Number.isFinite(e.ended) &&
-                e.started - LIVE_EARLY <= seen &&
-                seen <= e.ended + LIVE_LATE
-            )
-            .sort((a, b) => b.started - a.started)[0]
-      if (!match) return null
-      if (!held.tkey) {
-        held.tkey = match.tkey
-        await save({ [LIVE_TABLE_KEY]: held })
-      }
-      const boards = Object.entries(held.boards)
-      const entries = await lookup(boards.map(([, b]) => b.resultkey))
-      await changeTally(match.tkey, (record) => {
-        record.live ??= {}
-        let changed = false
-        for (const [n, b] of boards) {
-          if (record.live[n]?.k !== b.resultkey) {
-            record.live[n] = { k: b.resultkey, r: b.result }
-            changed = true
-          }
-          const entry = entries[b.resultkey]
-          const counted = entry && !record.b[n] && tallyOf(entry, b.mySeat, b.robotPartner)
-          if (counted) {
-            record.b[n] = counted
-            changed = true
-          }
-        }
-        return changed
-      })
-      return match.tkey
+      const rows = (Array.isArray(events) ? events : []).filter((e) => isTkey(e?.tkey))
+      const before = JSON.stringify(held)
+      for (const played of [held, ...(held.past ?? [])]) await tie(played, rows)
+      if (JSON.stringify(held) !== before) await save({ [LIVE_TABLE_KEY]: held })
+      return rows.some((e) => e.tkey === held.tkey) ? held.tkey : null
     })
     liveTurn = run.catch(() => {})
     return run
+  }
+
+  // Ties one played event to the row that fits it, setting its `tkey`.
+  async function tie(played, rows) {
+    const seen = played.t0 ?? played.t
+    const fits = (e) =>
+      !SOLO_TKEY.test(e.tkey) &&
+      Number.isFinite(e.started) &&
+      Number.isFinite(e.ended) &&
+      e.started - LIVE_EARLY <= seen &&
+      seen <= e.ended + LIVE_LATE
+    if (played.tkey) {
+      const row = rows.find((e) => e.tkey === played.tkey)
+      if (!row) return
+      if (!fits(row)) {
+        // Tied by a version that took the wrong row (up to 1.1.1).
+        await untie(played)
+        delete played.tkey
+      }
+    }
+    played.tkey ??= rows.filter(fits).sort((a, b) => b.started - a.started)[0]?.tkey
+    if (!played.tkey) return
+    const boards = Object.entries(played.boards)
+    const entries = await lookup(boards.map(([, b]) => b.resultkey))
+    await changeTally(played.tkey, (record) => {
+      record.live ??= {}
+      let changed = false
+      for (const [n, b] of boards) {
+        if (record.live[n]?.k !== b.resultkey) {
+          record.live[n] = { k: b.resultkey, r: b.result }
+          changed = true
+        }
+        const entry = entries[b.resultkey]
+        const counted = entry && !record.b[n] && tallyOf(entry, b.mySeat, b.robotPartner)
+        if (counted) {
+          record.b[n] = counted
+          changed = true
+        }
+      }
+      return changed
+    })
+  }
+
+  // Takes a played event's boards back out of a row's tally. A count that was the
+  // row's own goes too, and returns from the cache when that event is opened.
+  async function untie(played) {
+    await changeTally(played.tkey, (record) => {
+      let changed = false
+      for (const [n, b] of Object.entries(played.boards)) {
+        if (record.live?.[n]?.k !== b.resultkey) continue
+        delete record.live[n]
+        delete record.b[n]
+        changed = true
+      }
+      return changed
+    })
   }
 
   /** The tallies held for these events: { [tkey]: { total, b } }. Events never
@@ -404,7 +434,8 @@ export function createDdSolver({ loadSolver, storage, now = () => Date.now() }) 
 
   /** A board of the event being played has been seen: remember its number, key,
    *  result and the user's seat, and nothing else (no names). A board from
-   *  another event starts the record afresh. */
+   *  another event starts the record afresh, and the last few events are kept
+   *  under `past` for attachLive. */
   let liveTurn = Promise.resolve()
   function noteLive(liveEvent, board) {
     const number = board?.number
@@ -414,8 +445,18 @@ export function createDdSolver({ loadSolver, storage, now = () => Date.now() }) 
     }
     const run = liveTurn.then(async () => {
       const held = (await storage.get(LIVE_TABLE_KEY))[LIVE_TABLE_KEY]
-      const record =
-        held?.event === liveEvent ? held : { event: liveEvent, t: now(), t0: now(), boards: {} }
+      let record = held
+      if (held?.event !== liveEvent) {
+        const { past = [], ...last } = held ?? {}
+        const others = last.boards ? [last, ...past] : past
+        record = others.find((e) => e.event === liveEvent) ?? {
+          event: liveEvent,
+          t: now(),
+          t0: now(),
+          boards: {},
+        }
+        record.past = others.filter((e) => e !== record).slice(0, MAX_PAST)
+      }
       record.boards[number] = {
         resultkey: board.resultkey,
         result: LIVE_RESULT_RE.test(board.result ?? '') ? board.result : null,
