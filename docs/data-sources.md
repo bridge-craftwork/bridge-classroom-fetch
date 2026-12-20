@@ -401,6 +401,8 @@ spans a day). The list on hand during play predates the event, so its row may be
 missing: up to 1.1.1 a daylong, or an event that ended within 15 minutes before,
 was taken instead and kept (20 Dec 2026). The last few events played are held
 (`past`), so one played before the list is opened is not lost to the next.
+The board list can also be seen before the tie is made, as with #4492 on 20 Dec
+2026, and BBO sends it once a visit; so lists already seen are noted again after it.
 `ended` is BBO's local clock, used only as an offset from `started`'s. The tally is
 counted from the live analyses at once, with total unknown (shown with `*`), and
 notes each board's live key; when the event's board list is seen, `event()` copies

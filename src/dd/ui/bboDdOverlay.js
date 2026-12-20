@@ -1308,6 +1308,12 @@ export function startDdOverlay({
     const events = state.events.map(({ tkey, started, ended }) => ({ tkey, started, ended }))
     const res = await sendMessage({ type: 'dd-live-attach', events })
     if (res?.tkey) await refreshTallies([res.tkey])
+    // Board lists seen before their event was tied to its row: analyses are carried
+    // over as a list is noted, and BBO sends each list only once a visit.
+    for (const list of [...state.lists.values()]) {
+      if (list.boards.every((b) => state.entries.has(b.resultkey))) continue
+      await noteList(list, list.username || state.username)
+    }
   }
 
   async function refreshEvents() {
