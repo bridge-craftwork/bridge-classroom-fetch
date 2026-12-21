@@ -1,8 +1,9 @@
 # Bridge Craftwork DD — submission answers, paste-ready
 
 Version **1.1.2**: live on Chrome, Edge and Firefox (addons.mozilla.org) since
-20 December 2026. The Mac App Store serves 1.1.1; 1.1.2 was
-submitted to Apple on 20 December 2026 and is waiting for review. Built
+20 December 2026. The Mac App Store serves 1.1.1; Mac 1.1.2 and the first iOS version, 1.1.2
+(build 202612201725, which adds the scaled lead marker and the lit Rewind),
+were submitted to Apple on 20 December 2026 and are waiting for review. Built
 with `EXT=dd scripts/package-stores.sh`, which writes
 `dist/packages/bridge-craftwork-dd-1.1.2-{chrome,edge,firefox,source}.zip` and
 refreshes the Xcode project's resources in `safari/dd/`.
