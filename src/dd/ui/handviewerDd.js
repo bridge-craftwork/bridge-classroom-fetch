@@ -23,6 +23,7 @@ import {
   rankOf,
   suitIn,
   BADGE_CLASS,
+  CHEVRON_CLASS,
   PILL_CLASS,
   COST_CHIP,
   LEAD_BG,
@@ -182,7 +183,7 @@ export function drawTrick(doc, summary, played) {
     const pill = error && Math.abs(info.signed) > 1
     if ((el.dataset.bcDdTable ?? '') === key && (!pill || el.querySelector(`.${PILL_CLASS}`)))
       continue
-    for (const added of el.querySelectorAll(`.${PILL_CLASS}`)) added.remove()
+    for (const added of el.querySelectorAll(`.${PILL_CLASS}, .${CHEVRON_CLASS}`)) added.remove()
     Object.assign(el.style, { backgroundColor: '', backgroundImage: '', boxShadow: '' })
     el.removeAttribute('title')
     delete el.dataset.bcDdTable
@@ -190,8 +191,25 @@ export function drawTrick(doc, summary, played) {
     el.dataset.bcDdTable = key
     el.dataset.bcDdCard = text
     if (info.lead) {
+      // In em, not px: the viewer scales its cards to the window, and a fixed
+      // 4px bar all but vanished on an iPad's large cards. The chevron is the
+      // one the live table draws, sized the same way.
       el.style.backgroundColor = LEAD_BG
-      el.style.boxShadow = `inset 4px 0 0 ${LEAD_BAR}`
+      el.style.boxShadow = `inset 0.12em 0 0 ${LEAD_BAR}`
+      const chevron = doc.createElement('span')
+      chevron.className = CHEVRON_CLASS
+      Object.assign(chevron.style, {
+        position: 'absolute',
+        left: '0.12em',
+        top: '50%',
+        transform: 'translateY(-50%)',
+        width: '0.16em',
+        height: '0.5em',
+        background: LEAD_BAR,
+        clipPath: 'polygon(0 0, 0 100%, 100% 50%)',
+        pointerEvents: 'none',
+      })
+      el.append(chevron)
     }
     if (won) el.style.backgroundColor = WON_BG
     if (error) el.style.backgroundImage = `linear-gradient(${COST_CHIP}, ${COST_CHIP})`
@@ -208,6 +226,30 @@ export function drawTrick(doc, summary, played) {
     el.title = [info.lead && 'Led', won && 'Won the trick', error && costText(info.signed)]
       .filter(Boolean)
       .join(' · ')
+  }
+}
+
+/** BBO's Rewind, coloured while a trick is showing: on a small screen it is not
+ *  obvious that it is the way back to the start, where every mark can be
+ *  tapped again. Its own look comes back when the play is rewound or the marks
+ *  are off. */
+export function drawRewind(doc, show) {
+  const button = doc.getElementById('rewindButton')
+  if (!button) return
+  const lit = button.dataset.bcDdRewind !== undefined
+  if (show === lit) return
+  if (show) {
+    button.dataset.bcDdRewind = button.style.cssText
+    Object.assign(button.style, {
+      backgroundColor: LEAD_BAR,
+      borderColor: LEAD_BAR,
+      color: '#fff',
+    })
+    button.title = 'Back to the start, to choose another trick'
+  } else {
+    button.style.cssText = button.dataset.bcDdRewind
+    delete button.dataset.bcDdRewind
+    button.removeAttribute('title')
   }
 }
 
@@ -373,8 +415,10 @@ export function startHandviewerDd({ doc, win, lin, key, sendMessage, onToggle = 
       const played = playedSoFar(rows)
       drawHands(doc, rows, on ? summary : null, on ? alternativesAt(played) : null)
       drawTrick(doc, on ? summary : null, played)
+      drawRewind(doc, on && played > 0)
     } else {
       drawTrick(doc, null, 0)
+      drawRewind(doc, false)
     }
   }
 
