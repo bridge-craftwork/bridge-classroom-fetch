@@ -24,7 +24,7 @@
   "content_scripts": [
     {
       "js": [
-        "assets/ddContent.js-loader-De96IW_2.js"
+        "assets/ddContent.js-loader-DcXBCXWX.js"
       ],
       "matches": [
         "https://www.bridgebase.com/v3/*"
@@ -33,7 +33,7 @@
     },
     {
       "js": [
-        "assets/handviewerContent.js-loader-C2mU4dWu.js"
+        "assets/handviewerContent.js-loader-D_eyF8vz.js"
       ],
       "matches": [
         "https://www.bridgebase.com/tools/handviewer.html*"
@@ -68,11 +68,11 @@
       ],
       "resources": [
         "assets/preload-helper-ckwbz45p.js",
-        "assets/ddMenu-B5iSSLGT.js",
+        "assets/ddMenu-StzRWHdy.js",
         "assets/ddPlay-wFix64w_.js",
         "assets/browser-polyfill-CDc_Ui7X.js",
-        "assets/ddContent.js-DG7wf40H.js",
-        "assets/handviewerContent.js-DDxZ7Yeq.js"
+        "assets/ddContent.js-OUJgdxWo.js",
+        "assets/handviewerContent.js-BEN3J9lu.js"
       ],
       "use_dynamic_url": false
     },

@@ -12,8 +12,10 @@
 //                                                      start the manifest's version if
 //                                                      the last one is already on sale
 //
-// A screenshot folder that does not exist yet (Fetch's iPad set, until it is
-// captured) is skipped with a note rather than failing the run.
+// "## Description (iOS)" and "## Promotional text (iOS)", where the file has them,
+// replace the shared text on iPhone and iPad.
+//
+// A screenshot folder that does not exist yet is skipped with a note rather than failing the run.
 //
 // Safe to run again: text is only sent when it differs, and a screenshot set is
 // only replaced when its files changed.
@@ -43,8 +45,8 @@ const APPS = {
   },
   dd: {
     bundleId: "org.bridge-classroom.bridge-craftwork-dd",
-    platforms: { MAC_OS: ["mac"] },
-    shots: { mac: "store/dd/screenshots" },
+    platforms: { MAC_OS: ["mac"], IOS: ["iphone", "ipad"] },
+    shots: { mac: "store/dd/screenshots", iphone: "store/dd/screenshots/ios/iphone", ipad: "store/dd/screenshots/ios/ipad" },
   },
 };
 const APP_KEY = process.argv[2];
@@ -99,19 +101,22 @@ function readListing() {
   const listing = {
     name: raw("Name"),
     subtitle: raw("Subtitle"),
-    promotionalText: unwrap(raw("Promotional text")),
-    description: unwrap(raw("Description")),
     keywords: raw("Keywords"),
     supportUrl: url("Support URL"),
     privacyPolicyUrl: url("Privacy policy URL"),
     copyright: raw("Copyright"),
+    // On iPhone and iPad an app can do less, and say so.
+    ...Object.fromEntries([["promotionalText", "Promotional text"], ["description", "Description"]].map(([key, section]) =>
+      [key, Object.fromEntries(Object.keys(PLATFORMS).map((p) =>
+        [p, unwrap(raw(p === "IOS" && sections[`${section} (iOS)`] ? `${section} (iOS)` : section))]))])),
     // One set of notes per platform: Safari's permission steps differ.
     reviewNotes: Object.fromEntries(Object.keys(PLATFORMS).map((p) =>
       [p, unwrap(raw(`App Review notes (${p === "IOS" ? "iOS" : "macOS"})`))])),
   };
   const limits = { name: 30, subtitle: 30, promotionalText: 170, description: 4000, keywords: 100 };
   for (const [k, max] of Object.entries(limits))
-    if (listing[k].length > max) throw new Error(`${k} is ${listing[k].length} characters (limit ${max})`);
+    for (const text of typeof listing[k] === "string" ? [listing[k]] : Object.values(listing[k]))
+      if (text.length > max) throw new Error(`${k} is ${text.length} characters (limit ${max})`);
   for (const [p, notes] of Object.entries(listing.reviewNotes))
     if (notes.length > 4000) throw new Error(`${p} review notes are ${notes.length} characters (limit 4000)`);
   if (!listing.supportUrl || !listing.privacyPolicyUrl) throw new Error(`store/${APP_KEY}/app-store.md is missing a URL`);
@@ -259,8 +264,8 @@ async function versionStep(app, platform, listing) {
     const locs = await get(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations`);
     const loc = locs.data.find((l) => l.attributes.locale === LOCALE);
     await patch("appStoreVersionLocalizations", loc.id, loc.attributes, {
-      description: listing.description, keywords: listing.keywords,
-      promotionalText: listing.promotionalText, supportUrl: listing.supportUrl,
+      description: listing.description[platform], keywords: listing.keywords,
+      promotionalText: listing.promotionalText[platform], supportUrl: listing.supportUrl,
       // A first version has no What's New, and Apple refuses one.
       ...(versions.data.some((v) => v.id !== version.id) ? { whatsNew: releaseNotes(vs) } : {}),
     }, "description, keywords, promotional text, support URL, what's new");

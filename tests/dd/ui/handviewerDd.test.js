@@ -8,6 +8,7 @@ import {
   goTo,
   drawHands,
   drawTrick,
+  drawRewind,
   drawCorner,
   parParts,
 } from '../../../src/dd/ui/handviewerDd.js'
@@ -148,8 +149,26 @@ describe('the trick on the table', () => {
       '',
     ])
     expect(table[1].querySelectorAll('.bc-dd-cost')).toHaveLength(1)
+    expect(table.map((c) => c.querySelectorAll('.bc-dd-lead').length)).toEqual([1, 0, 0, 0])
     drawTrick(doc, null, 4)
-    expect(table.every((c) => !c.title && !c.querySelector('.bc-dd-cost'))).toBe(true)
+    expect(table.every((c) => !c.title && !c.querySelector('.bc-dd-cost, .bc-dd-lead'))).toBe(true)
+  })
+})
+
+describe('Rewind', () => {
+  it('is coloured while a trick shows, and given back its own look after', () => {
+    const d = new DOMParser().parseFromString(
+      '<input type="button" id="rewindButton" style="width: 5em;">',
+      'text/html'
+    )
+    const button = d.getElementById('rewindButton')
+    drawRewind(d, true)
+    drawRewind(d, true)
+    expect(button.style.color).toBe('rgb(255, 255, 255)')
+    expect(button.title).toMatch(/another trick/)
+    drawRewind(d, false)
+    expect(button.style.cssText).toBe('width: 5em;')
+    expect(button.title).toBe('')
   })
 })
 

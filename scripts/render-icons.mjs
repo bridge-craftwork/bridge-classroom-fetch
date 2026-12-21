@@ -10,7 +10,7 @@
 // Outputs, all from the one source:
 //   icons/fetch/icon-{16,24,32,48,128,300}.png   manifest, toolbar action, Edge listing
 //   safari/fetch/…/AppIcon.appiconset/*.png      the macOS app wrapper's icon set, and
-//                                          icon-ios-1024.png for iOS (Fetch only)
+//                                          icon-ios-1024.png for iOS
 //
 // Re-run after editing icon.svg and commit the PNGs — they are build inputs the
 // stores consume, not build output, so they are tracked.
@@ -110,15 +110,12 @@ if (haveCatalog) {
   for (const size of SAFARI_SIZES) {
     await render(page, size, path.join(SAFARI, `icon-${size}.png`), macos, MACOS_CANVAS)
   }
-  // DD is Mac only; its catalog has no iOS slot.
-  if (!DD) {
-    const ios = iosSvg()
-    if (ios === svg) throw new Error('icon.svg tile changed; iosSvg() no longer squares it')
-    const iosPath = path.join(SAFARI, IOS_FILE)
-    await render(page, 1024, iosPath, ios)
-    // A screenshot PNG keeps an alpha channel even when every pixel is opaque.
-    execFileSync('magick', [iosPath, '-alpha', 'off', '-strip', `PNG24:${iosPath}`])
-  }
+  const ios = iosSvg()
+  if (ios === svg) throw new Error('icon.svg tile changed; iosSvg() no longer squares it')
+  const iosPath = path.join(SAFARI, IOS_FILE)
+  await render(page, 1024, iosPath, ios)
+  // A screenshot PNG keeps an alpha channel even when every pixel is opaque.
+  execFileSync('magick', [iosPath, '-alpha', 'off', '-strip', `PNG24:${iosPath}`])
 }
 
 await browser.close()

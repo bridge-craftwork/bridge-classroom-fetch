@@ -4,7 +4,7 @@
 #
 # USAGE
 #   scripts/upload-apple.sh fetch [mac|ios|both]   # Bridge Classroom Fetch (default both)
-#   scripts/upload-apple.sh dd                     # Bridge Craftwork DD, macOS only
+#   scripts/upload-apple.sh dd [mac|ios|both]      # Bridge Craftwork DD (default both)
 #   scripts/upload-apple.sh ... --no-upload        # archive and export, stop before uploading
 #
 # Run scripts/package-stores.sh (or EXT=dd scripts/package-stores.sh) first: it
@@ -54,7 +54,6 @@ case "$APP" in
   dd)
     PROJECT="safari/dd/Bridge Craftwork DD/Bridge Craftwork DD.xcodeproj"
     RESOURCES="safari/dd/Bridge Craftwork DD/Bridge Craftwork DD Extension/Resources"
-    PLATFORM="mac"
     ;;
   *) sed -n '4,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
@@ -101,6 +100,7 @@ release() { # $1 = mac|ios
     fetch-mac) scheme="Bridge Classroom Fetch (macOS)" ;;
     fetch-ios) scheme="Bridge Classroom Fetch (iOS)" ;;
     dd-mac) scheme="Bridge Craftwork DD" ;;
+    dd-ios) scheme="Bridge Craftwork DD (iOS)" ;;
   esac
   case "$1" in
     mac) dest="generic/platform=macOS"; type="macos" ;;
