@@ -1,11 +1,13 @@
 # Bridge Craftwork DD — submission answers, paste-ready
 
-Version **1.1.2**: live on Chrome, Edge and Firefox (addons.mozilla.org) since
-20 December 2026. The Mac App Store serves 1.1.1; Mac 1.1.2 and the first iOS version, 1.1.2
-(build 202612201725, which adds the scaled lead marker and the lit Rewind),
-were submitted to Apple on 20 December 2026 and are waiting for review. Built
+Version **1.1.3**: submitted to Chrome, Edge and Firefox on 22 December 2026.
+1.1.2 is live there since 20 December. The Mac App Store serves 1.1.1; Mac
+1.1.2 was submitted to Apple on 20 December and is waiting for review, and
+1.1.3 follows once it is approved. The iPhone and iPad app, 1.1.2 (build
+202612201725, which already has 1.1.3's two changes), is on sale by
+22 December. Built
 with `EXT=dd scripts/package-stores.sh`, which writes
-`dist/packages/bridge-craftwork-dd-1.1.2-{chrome,edge,firefox,source}.zip` and
+`dist/packages/bridge-craftwork-dd-1.1.3-{chrome,edge,firefox,source}.zip` and
 refreshes the Xcode project's resources in `safari/dd/`.
 
 Modelled on Fetch's [store/fetch/submission.md](../../store/fetch/submission.md),
@@ -226,6 +228,16 @@ Its source archive is the whole repository, which builds Fetch by default:
 Build: ./build.sh dd (runs npm ci, then EXT=dd BROWSER=firefox npx vite build) — output in dist/dd-firefox. We have verified that this reproduces the uploaded package byte for byte from the attached source archive. The archive also builds our other add-on, Bridge Classroom Fetch; the dd argument selects this one.
 
 The WebAssembly double-dummy solver (assets/bridge_solver_wasm_bg-*.wasm) is not compiled by this build. scripts/fetch-solver-wasm.mjs downloads it from release v2.3.0 of our open-source solver, https://github.com/bridge-craftwork/bridge-solver (MIT OR Apache-2.0), and stops unless its SHA-256 matches scripts/solver-wasm.release.json. Its Rust source is that repository's wasm/ at tag v2.3.0, built by the release workflow with wasm-pack build wasm --release --target web. BUILD.md has the details.
+```
+
+---
+
+## Release notes — 1.1.3
+
+The same text goes in the Mac App Store's "What's New".
+
+```
+On BBO's hand viewer, the card that led to the trick is easier to see, with a wider band and a pointer, and Rewind is lit while a trick is showing, as the way back to choose another.
 ```
 
 ---
