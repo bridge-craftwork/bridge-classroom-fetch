@@ -1,11 +1,10 @@
 # Bridge Craftwork DD — submission answers, paste-ready
 
-Version **1.1.3**: submitted to Chrome, Edge and Firefox on 22 December 2026.
-1.1.2 is live there since 20 December. The Mac App Store serves 1.1.1; Mac
-1.1.2 was submitted to Apple on 20 December and is waiting for review, and
-1.1.3 follows once it is approved. The iPhone and iPad app, 1.1.2 (build
-202612201725, which already has 1.1.3's two changes), is on sale by
-22 December. Built
+Version **1.1.3**: submitted to Chrome, Edge and Firefox on 22 December 2026;
+**Firefox approved and public** by 24 December. The Mac App Store serves 1.1.2,
+released 24 December; Mac 1.1.3 (build 202612240700) is ready for Rick to
+submit. The iPhone and iPad app, 1.1.2 (build 202612201725, which already has
+1.1.3's two changes), is on sale by 22 December, so iOS gets no 1.1.3. Built
 with `EXT=dd scripts/package-stores.sh`, which writes
 `dist/packages/bridge-craftwork-dd-1.1.3-{chrome,edge,firefox,source}.zip` and
 refreshes the Xcode project's resources in `safari/dd/`.
@@ -17,10 +16,11 @@ which has been through review once; where this differs, it says why.
 
 | Store | Status |
 |---|---|
-| Chrome Web Store | **1.0.0 published**, [listing](https://chromewebstore.google.com/detail/bridge-craftwork-dd/afaopnjobibdnpfaplcfemliaoejpjgl); **1.1.0 submitted 23 Nov**, pending review. **1.1.0 published** by 9 Dec. **1.1.1 submitted 9 Dec** through the Chrome Web Store API (`scripts/upload-browsers.mjs dd chrome --submit`, its first use): PENDING_REVIEW. **1.1.1 published** by 10 Dec (the API's `fetchStatus`: PUBLISHED 1.1.1, nothing pending) |
-| Edge | **1.1.0 published**, [listing](https://microsoftedge.microsoft.com/addons/detail/oehjjelleedfafdeffbcmnigmolhemem) (Edge's public API, 27 Nov: version 1.1.0, Productivity). Submitted 23 Nov, a first listing, from Partner Center (the API refuses a first submission); product id e333c1ec-a2a4-488a-b3df-78d823995dd7, store id 0RDCKF299KZ1, crx id oehjjelleedfafdeffbcmnigmolhemem. **1.1.1 submitted 9 Dec** through the API (`scripts/upload-browsers.mjs dd edge --submit`). **1.1.1 published** by 14 Dec (Edge's public API: 1.1.1) |
-| Firefox | **1.1.0 approved and public**, [listing](https://addons.mozilla.org/en-US/firefox/addon/bridge-craftwork-dd/) (AMO's API, 27 Nov: status public, last updated 26 Nov). Submitted 23 Nov, a first listing, created in the Developer Hub. Listing icon and four screenshots uploaded through the API (`scripts/upload-browsers.mjs dd firefox --images`). **1.1.1 submitted 9 Dec** through the API, with source, reviewer notes and release notes; version id 6834659. **1.1.1 approved and public** 10 Dec (AMO's API: current version 1.1.1). (The first try got a 403 until the Firefox Add-on Distribution Agreement was accepted again at https://addons.mozilla.org/en-US/developers/addon/api/key/) |
-| Mac App Store | **1.1.0 build 202611230714 submitted 23 Nov**, a first listing. **Approved, Ready for Distribution, 11 Dec**, [listing](https://apps.apple.com/app/bridge-craftwork-dd/id6838192935) (iTunes lookup: 1.1.0). **1.1.1 build 202612111910 uploaded 11 Dec** (`scripts/upload-apple.sh dd`); **submitted for review 11 Dec**, export compliance answered "None of the algorithms" (HTTPS through the OS only). Builds after this one declare `ITSAppUsesNonExemptEncryption = NO`, so App Store Connect stops asking. **1.1.1 approved and on sale** by 14 Dec (iTunes lookup: 1.1.1) |
+| Chrome Web Store | **1.0.0 published**, [listing](https://chromewebstore.google.com/detail/bridge-craftwork-dd/afaopnjobibdnpfaplcfemliaoejpjgl); **1.1.0 submitted 23 Nov**, pending review. **1.1.0 published** by 9 Dec. **1.1.1 submitted 9 Dec** through the Chrome Web Store API (`scripts/upload-browsers.mjs dd chrome --submit`, its first use): PENDING_REVIEW. **1.1.1 published** by 10 Dec (the API's `fetchStatus`: PUBLISHED 1.1.1, nothing pending). **1.1.2 published** by 20 Dec. **1.1.3 submitted 22 Dec** through the API: PENDING_REVIEW |
+| Edge | **1.1.0 published**, [listing](https://microsoftedge.microsoft.com/addons/detail/oehjjelleedfafdeffbcmnigmolhemem) (Edge's public API, 27 Nov: version 1.1.0, Productivity). Submitted 23 Nov, a first listing, from Partner Center (the API refuses a first submission); product id e333c1ec-a2a4-488a-b3df-78d823995dd7, store id 0RDCKF299KZ1, crx id oehjjelleedfafdeffbcmnigmolhemem. **1.1.1 submitted 9 Dec** through the API (`scripts/upload-browsers.mjs dd edge --submit`). **1.1.1 published** by 14 Dec (Edge's public API: 1.1.1). **1.1.2 published** by 20 Dec. **1.1.3 submitted 22 Dec** through the API, with notes for certification |
+| Firefox | **1.1.0 approved and public**, [listing](https://addons.mozilla.org/en-US/firefox/addon/bridge-craftwork-dd/) (AMO's API, 27 Nov: status public, last updated 26 Nov). Submitted 23 Nov, a first listing, created in the Developer Hub. Listing icon and four screenshots uploaded through the API (`scripts/upload-browsers.mjs dd firefox --images`). **1.1.1 submitted 9 Dec** through the API, with source, reviewer notes and release notes; version id 6834659. **1.1.1 approved and public** 10 Dec (AMO's API: current version 1.1.1). (The first try got a 403 until the Firefox Add-on Distribution Agreement was accepted again at https://addons.mozilla.org/en-US/developers/addon/api/key/). **1.1.2 approved and public** by 20 Dec. **1.1.3 submitted 22 Dec** through the API, version id 6906553; **approved and public** by 24 Dec (AMO's API: current version 1.1.3) |
+| Mac App Store | **1.1.0 build 202611230714 submitted 23 Nov**, a first listing. **Approved, Ready for Distribution, 11 Dec**, [listing](https://apps.apple.com/app/bridge-craftwork-dd/id6838192935) (iTunes lookup: 1.1.0). **1.1.1 build 202612111910 uploaded 11 Dec** (`scripts/upload-apple.sh dd`); **submitted for review 11 Dec**, export compliance answered "None of the algorithms" (HTTPS through the OS only). Builds after this one declare `ITSAppUsesNonExemptEncryption = NO`, so App Store Connect stops asking. **1.1.1 approved and on sale** by 14 Dec (iTunes lookup: 1.1.1). **1.1.2 submitted 20 Dec; released 24 Dec.** **1.1.3 build 202612240700 uploaded 24 Dec** and attached to a new 1.1.3 version (`app-store-listing.mjs dd --new-version --platform MAC_OS`); PREPARE_FOR_SUBMISSION, waiting for Rick's Submit |
+| App Store (iPhone, iPad) | **1.1.2 build 202612201725 submitted 21 Dec**, the first iOS release, on the same listing as the Mac; **approved and on sale** by 22 Dec. It already carries 1.1.3's hand viewer changes, so there is no iOS 1.1.3 |
 
 ---
 
