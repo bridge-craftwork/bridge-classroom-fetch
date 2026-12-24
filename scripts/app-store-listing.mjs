@@ -11,6 +11,9 @@
 //   scripts/app-store-listing.mjs fetch|dd --new-version
 //                                                      start the manifest's version if
 //                                                      the last one is already on sale
+//   scripts/app-store-listing.mjs fetch|dd --platform MAC_OS|IOS ...
+//                                                      one platform only, e.g. when the
+//                                                      other's release already has the change
 //
 // "## Description (iOS)" and "## Promotional text (iOS)", where the file has them,
 // replace the shared text on iPhone and iPad.
@@ -65,6 +68,8 @@ const NEW_VERSION = args.includes("--new-version");
 const onlyArg = args[args.indexOf("--only") + 1];
 const ONLY = args.includes("--only") ? new Set(onlyArg.split(",")) : null;
 const step = (name) => !ONLY || ONLY.has(name);
+const ONLY_PLATFORM = args.includes("--platform") ? args[args.indexOf("--platform") + 1] : null;
+if (ONLY_PLATFORM && !PLATFORMS[ONLY_PLATFORM]) { console.error(`--platform: one of ${Object.keys(PLATFORMS).join(", ")}`); process.exit(2); }
 
 // ---------- store/<app>/app-store.md ----------
 
@@ -402,7 +407,8 @@ if (step("rights"))
   await patch("apps", app.id, app.attributes, { contentRightsDeclaration: "USES_THIRD_PARTY_CONTENT" }, "content rights");
 if (step("info") || step("age")) await appInfoStep(app, listing);
 if (step("pricing")) await pricingStep(app);
-for (const platform of Object.keys(PLATFORMS)) await versionStep(app, platform, listing);
+for (const platform of Object.keys(PLATFORMS))
+  if (!ONLY_PLATFORM || platform === ONLY_PLATFORM) await versionStep(app, platform, listing);
 
 console.log(DRY ? "\nDry run: nothing was changed." :
   "\nDone. Still on the website: App Privacy (Data Not Collected), then Add for Review → Submit.");
