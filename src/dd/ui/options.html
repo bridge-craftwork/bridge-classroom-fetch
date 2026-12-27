@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bridge Craftwork DD settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font:
+          15px/1.4 system-ui,
+          sans-serif;
+        max-width: 640px;
+        margin: 24px auto;
+        padding: 0 16px;
+        color: #222;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 24px 0 8px;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 4px;
+      }
+      label.row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin: 8px 0;
+      }
+      label.row input {
+        margin-top: 3px;
+      }
+      .hint {
+        color: #666;
+        font-size: 13px;
+      }
+      .field {
+        display: block;
+        margin: 10px 0;
+      }
+      .field span {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      input[type='text'],
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 4px 6px;
+        font: inherit;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      button {
+        font: inherit;
+        padding: 4px 12px;
+        margin-right: 8px;
+      }
+      #status {
+        color: #2a7a2a;
+        margin-left: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Bridge Craftwork DD</h1>
+    <p class="hint">Changes are saved as you make them and apply to open Bridge Base tabs.</p>
+
+    <h2>Features</h2>
+    <label class="row"
+      ><input type="checkbox" id="historyReview" />
+      <span
+        >Review in the History panel<br /><span class="hint"
+          >Double-dummy errors on Bridge Base's v3 client (bridgebase.com/v3).</span
+        ></span
+      ></label
+    >
+    <label class="row"
+      ><input type="checkbox" id="handviewerReview" />
+      <span
+        >Marks on the hand viewer<br /><span class="hint"
+          >Cards that cost a trick, and what to play instead.</span
+        ></span
+      ></label
+    >
+    <label class="row"
+      ><input type="checkbox" id="handviewerTable" />
+      <span
+        >Double-dummy table on the hand viewer<br /><span class="hint"
+          >The table and par, bottom left.</span
+        ></span
+      ></label
+    >
+    <label class="row"
+      ><input type="checkbox" id="exploreLink" />
+      <span
+        >"Explore auction" link<br /><span class="hint"
+          >Opens the auction in Rusty's auction explorer, to try other calls.</span
+        ></span
+      ></label
+    >
+    <label class="row"
+      ><input type="checkbox" id="openInRustyLink" />
+      <span
+        >"Open in Rusty" link<br /><span class="hint"
+          >Opens the deal and auction in Rusty, with its reasoning (X-ray) on.</span
+        ></span
+      ></label
+    >
+
+    <h2>Rusty links</h2>
+    <p class="hint">
+      A hand viewer link carries no convention cards, so these choose the ones Rusty bids with.
+    </p>
+    <div class="cards">
+      <label class="field"
+        ><span>North-South card</span> <input type="text" id="nsCard" list="cards"
+      /></label>
+      <label class="field"
+        ><span>East-West card</span> <input type="text" id="ewCard" list="cards"
+      /></label>
+    </div>
+    <datalist id="cards"></datalist>
+    <label class="row"
+      ><input type="checkbox" id="autoBrill" />
+      <span
+        >Use Brill-GIB-BBO for both sides when a player is named Brill or Rusty<br /><span
+          class="hint"
+          >As in the Brill daily mails' hand viewer links.</span
+        ></span
+      ></label
+    >
+    <label class="field"
+      ><span>Scoring</span>
+      <select id="scoring">
+        <option value="IMP">IMP</option>
+        <option value="MP">Matchpoints</option>
+      </select></label
+    >
+    <label class="field"
+      ><span>Rusty's address</span>
+      <input type="text" id="baseUrl" />
+      <span class="hint">Change it to use a local build, e.g. http://localhost:8080/.</span></label
+    >
+
+    <p><button id="reset" type="button">Reset to defaults</button><span id="status"></span></p>
+
+    <h2>Privacy</h2>
+    <p class="hint">
+      Nothing leaves your browser until you click a link. "Explore auction" puts the deal's auction,
+      dealer and vulnerability in the address it opens; "Open in Rusty" puts the four hands and the
+      auction in the part of the address after the #, which your browser does not send to any
+      server.
+    </p>
+    <script type="module" src="./options.js"></script>
+  </body>
+</html>

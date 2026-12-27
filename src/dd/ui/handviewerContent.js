@@ -5,6 +5,7 @@
 import browser from 'webextension-polyfill'
 import { linOfViewer, startHandviewerDd } from './handviewerDd.js'
 import { ENABLED_KEY } from './ddMenu.js'
+import { loadSettings, watchSettings } from '../lib/settings.js'
 
 // The board's cache key. A hash, so nothing stored carries the players' names.
 async function keyOf(lin) {
@@ -15,17 +16,20 @@ async function keyOf(lin) {
 async function start() {
   const storage = browser.storage.local
   let enabled = (await storage.get(ENABLED_KEY))[ENABLED_KEY] !== false
+  const settings = await loadSettings(browser)
   const lin = await linOfViewer(window.location.href, (...args) => fetch(...args))
   if (!lin) return
   const review = startHandviewerDd({
     doc: document,
     win: window,
     lin,
+    settings,
     key: await keyOf(lin),
     sendMessage: (msg) => browser.runtime.sendMessage(msg),
     onToggle: () => storage.set({ [ENABLED_KEY]: !enabled }).catch(() => {}),
   })
   review.setEnabled(enabled)
+  watchSettings(browser, (next) => review.setSettings(next))
   storage.onChanged.addListener((changes) => {
     if (!(ENABLED_KEY in changes)) return
     enabled = changes[ENABLED_KEY].newValue !== false

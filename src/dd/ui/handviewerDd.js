@@ -32,6 +32,10 @@ import {
 } from './bboDdOverlay.js'
 import { buildTable, ensureStyle, DD_TABLE_CLASS, OWNS_CLASS } from './ddTableView.js'
 import { toggleLabel, TOGGLE_ITEM_ID } from './ddMenu.js'
+import { buildRustyLinks } from '../lib/rustyLinks.js'
+import { DEFAULTS } from '../lib/settings.js'
+
+export const LINKS_CLASS = 'bc-dd-links'
 
 const PLAYED_GREY = /^#?808080$/
 const RED = '#d32f2f'
@@ -275,22 +279,76 @@ export function parParts(par, parScore) {
   return out
 }
 
+/** The links under the table: [{ text, href, title }] as anchors that open in a
+ *  new tab. */
+export function buildLinks(doc, links) {
+  const row = doc.createElement('div')
+  row.className = LINKS_CLASS
+  Object.assign(row.style, {
+    display: 'flex',
+    gap: '0.6em',
+    justifyContent: 'center',
+    padding: '0.25em 0.4em',
+    fontSize: '0.8em',
+    fontWeight: '700',
+    whiteSpace: 'nowrap',
+  })
+  for (const { text, href, title } of links) {
+    const a = doc.createElement('a')
+    a.textContent = text
+    a.href = href
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.title = title ?? ''
+    Object.assign(a.style, { color: '#1a5fb4', textDecoration: 'underline', cursor: 'pointer' })
+    row.append(a)
+  }
+  return row
+}
+
+/** The links the settings ask for, for the board in `lin`; null for none. */
+export function rustyLinks(lin, settings) {
+  const urls = buildRustyLinks(lin, settings)
+  if (!urls) return null
+  const links = []
+  if (settings.exploreLink) {
+    links.push({
+      text: 'Explore auction',
+      href: urls.explore,
+      title: "Open this auction in Rusty's auction explorer, to try other calls",
+    })
+  }
+  if (settings.openInRustyLink) {
+    links.push({
+      text: 'Open in Rusty',
+      href: urls.open,
+      title: 'Open this deal and auction in Rusty, with its reasoning (X-ray) on',
+    })
+  }
+  return links.length ? links : null
+}
+
 /** Our table and par in the corner under West's hand, in place of BBO Helper's.
  *  `pending`: ours is on its way, so theirs is hidden already. */
-export function drawCorner(doc, table, { contract, declarer, pending }) {
+export function drawCorner(doc, table, { contract, declarer, pending, links = null }) {
   const felt = doc.getElementById('theDiv')
   if (!felt) return
   const rows = collapseDdRows(buildDdRows(table?.tricks, { contract, declarer, par: table?.par }))
   felt.classList.toggle(OWNS_CLASS, !!(rows || pending))
   ensureStyle(doc)
   let box = felt.querySelector(`.${DD_TABLE_CLASS}`)
-  if (!rows) {
-    box?.remove()
-    return
+  // What the box holds: the table (once there is one) and the links. A box that
+  // holds something else is drawn again.
+  const sig = [rows ? 'table' : '', ...(links ?? []).map((l) => l.href)].join(' ')
+  if (box && box.dataset.bcDdSig !== sig) {
+    box.remove()
+    box = null
   }
+  if (!rows && !links) return
   if (!box) {
     box = doc.createElement('div')
     box.className = DD_TABLE_CLASS
+    box.dataset.bcDdSig = sig
     Object.assign(box.style, {
       position: 'absolute',
       border: '1px solid #808080',
@@ -298,11 +356,13 @@ export function drawCorner(doc, table, { contract, declarer, pending }) {
       fontFamily: 'arial, sans-serif',
       lineHeight: '1.15',
     })
-    const grid = buildTable(doc, rows, contract ?? '')
-    // The page has no doctype, and tables there do not inherit their type size.
-    Object.assign(grid.style, { fontSize: 'inherit', lineHeight: 'inherit', width: '100%' })
-    box.append(grid)
-    const par = parParts(table.par, table.parScore)
+    if (rows) {
+      const grid = buildTable(doc, rows, contract ?? '')
+      // The page has no doctype, and tables there do not inherit their type size.
+      Object.assign(grid.style, { fontSize: 'inherit', lineHeight: 'inherit', width: '100%' })
+      box.append(grid)
+    }
+    const par = rows ? parParts(table.par, table.parScore) : null
     if (par) {
       const line = doc.createElement('div')
       Object.assign(line.style, { padding: '0.25em 0.4em', fontSize: '0.85em', fontWeight: '700' })
@@ -315,6 +375,7 @@ export function drawCorner(doc, table, { contract, declarer, pending }) {
       }
       box.append(line)
     }
+    if (links) box.append(buildLinks(doc, links))
     felt.append(box)
   }
   const [south, west] = felt.querySelectorAll('.handDivStyle')
@@ -354,8 +415,16 @@ export function syncOptionsItem(doc, enabled, onToggle) {
 // ── Putting it together ──────────────────────────────────────────────────────
 
 /** Starts the review of the board in `lin`. `key` is what its analysis is cached
- *  under. Returns { render, setEnabled, ready }. */
-export function startHandviewerDd({ doc, win, lin, key, sendMessage, onToggle = () => {} }) {
+ *  under. Returns { render, schedule, setEnabled, setSettings }. */
+export function startHandviewerDd({
+  doc,
+  win,
+  lin,
+  key,
+  sendMessage,
+  onToggle = () => {},
+  settings: initial = DEFAULTS,
+}) {
   const { deal, auction, dealer, play } = parseLin(lin)
   const { contract, declarer } = deriveContract(auction, dealer)
   const seatOfCard = {}
@@ -365,6 +434,8 @@ export function startHandviewerDd({ doc, win, lin, key, sendMessage, onToggle = 
     }
   }
   let enabled = true
+  let settings = initial
+  let links = rustyLinks(lin, settings)
   let entry = null
   let failed = false
   let summary = null
@@ -404,13 +475,15 @@ export function startHandviewerDd({ doc, win, lin, key, sendMessage, onToggle = 
   function render() {
     if (jumping) return
     syncOptionsItem(doc, enabled, onToggle)
-    drawCorner(doc, enabled ? entry?.table : null, {
+    const table = enabled && settings.handviewerTable
+    drawCorner(doc, table ? entry?.table : null, {
       contract,
       declarer,
-      pending: enabled && !entry && !failed,
+      pending: table && !entry && !failed,
+      links: enabled ? links : null,
     })
     const rows = readHands(doc, seatOfCard)
-    const on = enabled && !!summary && !exploring()
+    const on = enabled && settings.handviewerReview && !!summary && !exploring()
     if (rows) {
       const played = playedSoFar(rows)
       drawHands(doc, rows, on ? summary : null, on ? alternativesAt(played) : null)
@@ -455,7 +528,11 @@ export function startHandviewerDd({ doc, win, lin, key, sendMessage, onToggle = 
   doc.addEventListener(
     'click',
     (e) => {
-      const card = enabled && !exploring() && e.target?.closest?.('.cardDivStyle[data-bc-dd]')
+      const card =
+        enabled &&
+        settings.handviewerReview &&
+        !exploring() &&
+        e.target?.closest?.('.cardDivStyle[data-bc-dd]')
       if (!card) return
       e.stopPropagation()
       jumpTo(Number.parseInt(card.dataset.bcDd, 10))
@@ -485,10 +562,20 @@ export function startHandviewerDd({ doc, win, lin, key, sendMessage, onToggle = 
     return asked
   }
 
+  const analysing = () => enabled && (settings.handviewerReview || settings.handviewerTable)
+
   function setEnabled(on) {
     enabled = !!on
     schedule()
-    return enabled ? analyse() : Promise.resolve()
+    return analysing() ? analyse() : Promise.resolve()
   }
-  return { render, schedule, setEnabled }
+
+  /** New settings: features come and go without a reload. */
+  function setSettings(next) {
+    settings = next
+    links = rustyLinks(lin, settings)
+    schedule()
+    return analysing() ? analyse() : Promise.resolve()
+  }
+  return { render, schedule, setEnabled, setSettings }
 }
