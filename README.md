@@ -48,7 +48,9 @@ Published on the **Chrome Web Store**, **[Microsoft Edge Add-ons](https://micros
 **[addons.mozilla.org](https://addons.mozilla.org/en-US/firefox/addon/bridge-classroom-fetch/)**.
 
 Its sibling, **Bridge Craftwork DD** (double-dummy review in BBO's History
-panel, built from this repo with `EXT=dd`), is on the
+panel, built from this repo with `EXT=dd`; it has a settings page, opened from
+its toolbar button, that switches each feature on or off, and optional
+"Explore auction" and "Open in Rusty" links on BBO's hand viewer), is on the
 **[Chrome Web Store](https://chromewebstore.google.com/detail/bridge-craftwork-dd/afaopnjobibdnpfaplcfemliaoejpjgl)**.
 
 The Safari version is built and not submitted yet. It covers **macOS, iPad and

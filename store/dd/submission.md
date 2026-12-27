@@ -110,7 +110,7 @@ Show a double-dummy review of the boards the user opens in Bridge Base Online's 
 **storage**
 
 ```
-Keeps the double-dummy analysis of each board and a small per-event error tally on the user's device, so returning to an event does not repeat the work and the list of tournaments keeps its numbers. While the user plays, it also keeps a short note of the last few events played (each board's number, key and result, and the user's seat), the oldest dropped as new ones start, so the tags survive a reload and the event can be matched to its row in the list of tournaments. It remembers whether the user has hidden the display and whether the list shows dates. The oldest analyses are deleted when space runs short. Nothing stored names a player, and nothing stored is transmitted anywhere.
+Keeps the double-dummy analysis of each board and a small per-event error tally on the user's device, so returning to an event does not repeat the work and the list of tournaments keeps its numbers. While the user plays, it also keeps a short note of the last few events played (each board's number, key and result, and the user's seat), the oldest dropped as new ones start, so the tags survive a reload and the event can be matched to its row in the list of tournaments. It remembers whether the user has hidden the display, whether the list shows dates, and the settings page's choices (which features are on, the convention cards and address for the two Rusty links), in storage.sync where the browser has it so they follow the user between devices. The oldest analyses are deleted when space runs short. Nothing stored names a player, and nothing stored is transmitted anywhere.
 ```
 
 **scripting**
@@ -168,7 +168,7 @@ unrelated purposes; not used for creditworthiness or lending.
 **If a free-text field is offered**
 
 ```
-The extension analyses, on the user's device, the bridge boards the user opens in Bridge Base Online's History panel, from the copy of that data BBO's own page has already loaded, or the boards the user asks for with DD all, which it requests from BBO's public History endpoints without cookies, or a board open in BBO's hand viewer. The analyses and per-event error tallies are kept in extension storage on the device and name no player. Nothing leaves the device for us or a third party unless the user clicks DD Details on a board, which opens that one board, with the players' BBO usernames, on bridge-classroom.org, which passes it to the viewer at bridge-craftwork.com/bridge-solver. No analytics, no telemetry, no third-party endpoint.
+The extension analyses, on the user's device, the bridge boards the user opens in Bridge Base Online's History panel, from the copy of that data BBO's own page has already loaded, or the boards the user asks for with DD all, which it requests from BBO's public History endpoints without cookies, or a board open in BBO's hand viewer. The analyses and per-event error tallies are kept in extension storage on the device and name no player. Nothing leaves the device for us or a third party unless the user clicks DD Details on a board, which opens that one board, with the players' BBO usernames, on bridge-classroom.org, which passes it to the viewer at bridge-craftwork.com/bridge-solver. No analytics, no telemetry, no third-party endpoint. The hand viewer also shows two optional links to bridge-craftwork.com (Explore auction, Open in Rusty); nothing is sent until the user clicks one, and Open in Rusty carries the deal in the URL fragment, which the browser does not send to a server.
 ```
 
 ---

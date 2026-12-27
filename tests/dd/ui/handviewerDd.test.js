@@ -10,10 +10,12 @@ import {
   drawTrick,
   drawRewind,
   drawCorner,
+  rustyLinks,
   parParts,
 } from '../../../src/dd/ui/handviewerDd.js'
 import { parseMhHand } from '../../../src/shared/adapters/bbo/parsers/mhXml.js'
 import { parseLin } from '../../../src/shared/adapters/bbo/parsers/lin.js'
+import { DEFAULTS } from '../../../src/dd/lib/settings.js'
 import { solverCard } from '../../../src/dd/lib/ddPlay.js'
 
 const fx = (name) => readFileSync(join(import.meta.dirname, '../../../fixtures/bbo', name), 'utf8')
@@ -257,5 +259,38 @@ describe('the corner', () => {
     drawCorner(doc, null, at)
     expect(felt.querySelector('.bc-dd-table')).toBeNull()
     expect(felt.classList.contains('bc-dd-owns')).toBe(false)
+  })
+
+  const lin1 =
+    'md|1SJ73HQJT5DKCAKJ65,SKQ82HA983DA65CQT,ST6HK42DQ8742C987,|sv|e|mb|1C|mb|p|mb|p|mb|p|'
+
+  it('puts the links under the table, opening in a new tab, and moves them with the settings', () => {
+    const felt = doc.getElementById('theDiv')
+    const both = rustyLinks(lin1, DEFAULTS)
+    expect(both.map((l) => l.text)).toEqual(['Explore auction', 'Open in Rusty'])
+    drawCorner(doc, table, { ...at, links: both })
+    const anchors = [...felt.querySelectorAll('.bc-dd-table .bc-dd-links a')]
+    expect(anchors.map((a) => a.textContent)).toEqual(['Explore auction', 'Open in Rusty'])
+    expect(anchors.every((a) => a.target === '_blank' && a.rel.includes('noopener'))).toBe(true)
+    expect(anchors[0].href).toContain('/explorer.html?')
+    expect(anchors[1].href).toContain('#deal=')
+
+    // One link off: the box is drawn again with the one.
+    const one = rustyLinks(lin1, { ...DEFAULTS, exploreLink: false })
+    drawCorner(doc, table, { ...at, links: one })
+    expect(felt.querySelectorAll('.bc-dd-table')).toHaveLength(1)
+    expect([...felt.querySelectorAll('.bc-dd-links a')].map((a) => a.textContent)).toEqual([
+      'Open in Rusty',
+    ])
+  })
+
+  it('keeps the links when the table is off, and drops them when both are', () => {
+    const felt = doc.getElementById('theDiv')
+    drawCorner(doc, null, { ...at, links: rustyLinks(lin1, DEFAULTS) })
+    expect(felt.querySelector('.bc-dd-table .bc-dd-links')).not.toBeNull()
+    expect(felt.querySelector('.bc-dd-table table')).toBeNull()
+    expect(rustyLinks(lin1, { ...DEFAULTS, exploreLink: false, openInRustyLink: false })).toBeNull()
+    drawCorner(doc, null, { ...at, links: null })
+    expect(felt.querySelector('.bc-dd-table')).toBeNull()
   })
 })

@@ -131,3 +131,8 @@ browser.runtime.onStartup?.addListener?.(() => {
 browser.runtime.onInstalled.addListener(() => {
   sweepExpired({ storage: browser.storage.local }).catch(() => {})
 })
+
+// The toolbar button has no popup: it opens the settings.
+browser.action?.onClicked?.addListener?.(() => {
+  browser.runtime.openOptionsPage().catch(() => {})
+})

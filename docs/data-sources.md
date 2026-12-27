@@ -532,3 +532,22 @@ user's login, even though every replay it points to is then freely fetchable.
 - **Double-dummy from BBO's `dd.php`.** Server-side, ~400 ms per position — see
   [§ 3.7](#37-bbo-double-dummy--ddphp-observed-not-used). Fine as a validation
   oracle, unusable for bulk.
+
+### 3.9a DD settings and the Rusty links on the hand viewer
+
+Not a data source: a note on what Bridge Craftwork DD stores and where it links.
+Settings are one object under `dd-settings` (`src/dd/lib/settings.js`), in
+`storage.sync` where the browser has it and `storage.local` otherwise, edited on
+the options page (`src/dd/ui/options.html`, opened by the toolbar button). Each
+field is checked on its own and falls back to its default, so a stored value
+from an older or newer build never loses the rest. Existing features default
+on. The in-page "Hide / Show Bridge Craftwork DD" item is a separate, older
+switch (`dd-overlay-enabled`, local) and still turns everything off.
+
+The hand viewer's two links are built from the board's LIN alone
+(`src/dd/lib/rustyLinks.js`), with no request: *Explore auction* is
+`<base>explorer.html?ns&ew&dealer&vul&scoring&auction=A-B-C` (the query string),
+*Open in Rusty* is `<base>#deal=N:..&dealer&vul&auction=A B C&ns&ew&scoring&xray=1`
+(the fragment, which the browser does not send). Calls are P, X, XX, 1N; vul is
+None/NS/EW/All. The LIN carries no cards or scoring, so they come from settings;
+a player named Brill or Rusty (`pn|`) selects Brill-GIB-BBO for both sides.

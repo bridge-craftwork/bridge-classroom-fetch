@@ -30,7 +30,12 @@ in more detail, and **DD all** asks Bridge Base for an event's boards.
   login.
 
 It can be hidden or shown from the menu on Bridge Base's deal view, or the hand
-viewer's Options.
+viewer's Options. Each feature can also be switched on or off on the extension's
+settings page (click its toolbar button).
+
+On the hand viewer it adds two optional links, **Explore auction** and **Open in
+Rusty**, to the bridge-craftwork.com auction explorer and bidding page. They are
+ordinary links: nothing is sent until you click one.
 
 ## What it reads
 
@@ -49,7 +54,9 @@ On your device only, and never sent anywhere:
 - a short note of the last few events you played (their boards' numbers and
   results, and your seat), so their tags survive a reload and each finds its row
   in your list of tournaments; the oldest goes as new ones start;
-- your display settings.
+- your settings (which features are on, and which convention cards and address
+  the Rusty links use), in the browser's synced storage where it has one, so
+  they follow you between your devices.
 
 None of this names any player. Removing the extension deletes all of it.
 
@@ -63,6 +70,11 @@ None of this names any player. Removing the extension deletes all of it.
   covers it from there.
 - **DD all**, when you choose it, sends requests to Bridge Base, with your
   username, as Bridge Base's own page does.
+- **Explore auction**, when you click it, opens bridge-craftwork.com with the
+  board's auction, dealer and vulnerability in the address (its query string).
+  **Open in Rusty** opens the same site with the four hands and the auction in
+  the part of the address after the `#`, which your browser does not send to the
+  server. The cards and address come from your settings.
 - **A hand viewer link that only names its board** has that name sent to Bridge
   Base to look the board up, as the page itself does.
 

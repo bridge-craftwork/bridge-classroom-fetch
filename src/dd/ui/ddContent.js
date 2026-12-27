@@ -4,6 +4,7 @@
 // so it holds across tabs and visits.
 
 import { startDdOverlay, POPOUT_ID, RESTART_ID } from './bboDdOverlay.js'
+import { loadSettings, watchSettings } from '../lib/settings.js'
 import { syncToggleItem, findDealMenu, ENABLED_KEY, TOGGLE_ITEM_ID } from './ddMenu.js'
 
 function showToast(text) {
@@ -35,8 +36,12 @@ if (typeof globalThis.chrome !== 'undefined' || typeof globalThis.browser !== 'u
       storage,
     })
 
+    // Two switches: the in-page menu item (a quick, whole-extension one) and
+    // the History review's own setting on the options page.
     let enabled = (await storage.get(ENABLED_KEY))[ENABLED_KEY] !== false
-    overlay.setEnabled(enabled)
+    let settings = await loadSettings(browser)
+    const active = () => enabled && settings.historyReview
+    overlay.setEnabled(active())
 
     // When the extension is updated or reloaded, this script keeps running in
     // any BBO tab already open, cut off from the extension: every call to it
@@ -59,13 +64,19 @@ if (typeof globalThis.chrome !== 'undefined' || typeof globalThis.browser !== 'u
     storage.onChanged.addListener((changes) => {
       if (!(ENABLED_KEY in changes)) return
       enabled = changes[ENABLED_KEY].newValue !== false
-      overlay.setEnabled(enabled)
-      syncToggleItem(document, enabled, toggle)
+      overlay.setEnabled(active())
+      sync()
+    })
+    watchSettings(browser, (next) => {
+      settings = next
+      overlay.setEnabled(active())
+      sync()
     })
 
     const sync = () => {
       if (!alive()) return retire()
-      syncToggleItem(document, enabled, toggle)
+      if (settings.historyReview) syncToggleItem(document, enabled, toggle)
+      else document.getElementById(TOGGLE_ITEM_ID)?.remove()
       // Our buttons sit in a higher stacking layer than BBO's deal menu, so
       // while it is open they would cover its rows. Step aside until it closes.
       const menuOpen = !!findDealMenu(document)

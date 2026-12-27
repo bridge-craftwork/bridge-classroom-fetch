@@ -55,7 +55,11 @@ the way the page does, without your login.</li>
 itself, the way Bridge Base's own page does: one request a second, without your login.</li>
 </ul>
 <p>It can be hidden or shown from the menu on Bridge Base's deal view, or the hand viewer's
-Options.</p>
+Options. Each feature can also be switched on or off on the extension's settings page (click its
+toolbar button).</p>
+<p>On the hand viewer it adds two optional links, <strong>Explore auction</strong> and
+<strong>Open in Rusty</strong>, to the bridge-craftwork.com auction explorer and bidding page.
+They are ordinary links: nothing is sent until you click one.</p>
 
 <h2>What it reads</h2>
 <p>Only Bridge Base's own record of your boards: the deal, the auction, the play, the result and
@@ -71,7 +75,9 @@ runs short, about 3,500 boards, the oldest go);</li>
 <li>a short note of the last few events you played (their boards' numbers and results, and your
 seat), so their tags survive a reload and each finds its row in your list of tournaments; the
 oldest goes as new ones start;</li>
-<li>your display settings.</li>
+<li>your settings (which features are on, and which convention cards and address the Rusty links
+use), in the browser's synced storage where it has one, so they follow you between your
+devices.</li>
 </ul>
 <p>None of this names any player. Removing the extension deletes all of it.</p>
 
@@ -85,6 +91,11 @@ bridge-craftwork.com/bridge-solver. The
 covers it from there.</li>
 <li><strong>DD all</strong>, when you choose it, sends requests to Bridge Base, with your
 username, as Bridge Base's own page does.</li>
+<li><strong>Explore auction</strong>, when you click it, opens bridge-craftwork.com with the
+board's auction, dealer and vulnerability in the address (its query string). <strong>Open in
+Rusty</strong> opens the same site with the four hands and the auction in the part of the address
+after the <code>#</code>, which your browser does not send to the server. The cards and address
+come from your settings.</li>
 <li><strong>A hand viewer link that only names its board</strong> has that name sent to Bridge
 Base to look the board up, as the page itself does.</li>
 </ul>
